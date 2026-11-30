@@ -1,0 +1,13 @@
+/* 학운위 자동서식 배치 (Claude, 2026-10-27 / 10-28 한 줄로): 왼쪽 메뉴가 화면 끝까지 붙는 구조라 PC는 맨 위 줄에 도구 이름을 두고(로고·이름·문의 한 줄) 메뉴 위 제목은 숨김, 본문은 그대로 */
+@media screen and (min-width:701px){
+ body>.brand-tool-strip{padding-left:var(--tl-gut)!important}
+ body>.brand-tool-strip>div{margin-left:calc(var(--tl-hl) - var(--tl-gut) - var(--tl-logo) - 13px)!important}
+ body>.brand-tool-strip>div>strong{display:block!important;font-size:0!important;line-height:1.5;font-weight:700!important}
+ body>.brand-tool-strip>div>strong::after{content:"학교운영위원회 자동서식";font-size:28px}
+ body>.brand-tool-strip>div>small{display:none!important}
+ body>.app .sidebar>.brand{display:none!important}
+}
+/* 2026-11-30 겹침 정리: 문의 링크는 맨 아래 크레딧 줄(제작자 · 카카오 오픈채팅 문의) 하나만 → 따로 열었을 때 위 안내띠의 문의 링크는 숨김 */
+body>.brand-tool-strip>a[href*="open.kakao.com"]{display:none!important}
+/* 포털 안에서는 위 줄에 도구 이름이 있으니 휴대폰에서도 메뉴 위 제목은 숨김 */
+html[data-in-portal] body>.app .sidebar>.brand{display:none!important}

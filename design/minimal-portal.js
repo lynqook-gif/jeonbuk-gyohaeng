@@ -124,7 +124,8 @@
   const toolBar = q('.tmodal-bar');
   toolBar.insertAdjacentHTML('afterbegin', logo());
   const close = toolBar.querySelector('button');
-  close.insertAdjacentHTML('beforebegin', '<span class="portal-tool-credit">' + credit + '</span><button class="portal-pill portal-tool-home" type="button">← 홈</button>' + contactLink);
+  // 2026-11-30 제작자·문의는 도구 맨 아래 한 줄(제작자 · 카카오 오픈채팅 문의)만 → 위 줄에서는 뺌
+  close.insertAdjacentHTML('beforebegin', '<button class="portal-pill portal-tool-home" type="button">← 홈</button>');
   close.classList.add('portal-pill', 'primary');
   toolBar.querySelector('.portal-tool-home').addEventListener('click', () => {
     closeTool();
