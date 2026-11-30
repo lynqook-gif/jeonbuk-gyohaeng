@@ -99,7 +99,10 @@ body.in-page .topbar .tsearch{display:flex}
 .fbanner h2{font-size:clamp(2rem,4.5vw,3.55rem);line-height:1.12;letter-spacing:-.055em;color:var(--ink);margin:0 0 5px}
 .fbanner p{margin:0;color:var(--muted)}
 .favbox,.rbox,.l3page .cat-block,.l3page .link-card,.tool,.link-card{border-color:var(--line);border-radius:15px;box-shadow:none}
-.l3page .mini-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 2026-11-30 도구함: 세입·예산·학운위·공통문서도 물품·공사처럼 분류마다 한 줄 전체 폭 */
+.l3page .mini-row{display:block}
+.l3page .mini-row .cards,.l3page .mini-row #g-common .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:860px){.l3page .mini-row .cards,.l3page .mini-row #g-common .cards{grid-template-columns:minmax(0,1fr)}}
 .link-card,.tool,.fav,.cat-block{min-width:0;overflow-wrap:anywhere}
 .l3page .link-card .lc-ic,.fav .fi,.tool .head .ic{color:var(--navy);background:var(--wash)}
 #sec-links .lay3{grid-template-columns:minmax(0,1fr)}
