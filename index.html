@@ -357,7 +357,7 @@
   .ls-list a span{word-break:keep-all;line-height:1.4}
 </style>
 <link rel="stylesheet" href="design/minimal-portal.css?v=20261130-2">
-<script defer src="news.js?v=20261130-2"></script>
+<script defer src="news.js?v=20261201-1"></script>
 <script defer src="design/minimal-portal.js?v=20261130-1"></script>
 </head>
 <body>
@@ -558,6 +558,7 @@
       <div class="cat-title"><span class="ci">📊</span>예산<span class="cnt">1</span></div>
       <div class="cards">
         <a class="link-card" href="javascript:void(0)" onclick="openTool('예산요구안_취합도구.html');return false;" data-key="예산 요구안 취합 교비회계"><span class="lc-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><span class="lc-tx"><span class="lt">예산요구안 취합도구</span><span class="ld">요구안 서식·취합, 배분액·재원별조서·감사보고서</span></span><span class="go">열기 →</span></a>
+        <a class="link-card" href="javascript:void(0)" onclick="openTool('예산안_점검도구.html');return false;" data-key="예산 예산안 점검 전북 예산도구 학교기본운영비 통합교부사업비 총액배분사업비 배분액 도서구입비 도서관운영비 학생자치 감염병 필수 편성 본예산"><span class="lc-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m8.5 9 1.5 1.5L13 7.5M8.5 15l1.5 1.5 3-3M15 9.5h1M15 15.5h1"/></svg></span><span class="lc-tx"><span class="lt">예산안 점검 (전북 예산도구)</span><span class="ld">공문 엑셀로 배분액·도서구입비·학생자치경비 등 편성액 계산</span></span><span class="go">열기 →</span></a>
       </div>
     </div>
 
@@ -946,7 +947,7 @@
   <iframe id="tmodal-frame" title="도구"></iframe>
 </div>
 <script>
-window.TOOL_V='202611301118'; // 도구 파일(design/tools/)을 바꾸면 배치넣기.js·build.js가 이 값을 올려 캐시를 비움
+window.TOOL_V='202612011438'; // 도구 파일(design/tools/)을 바꾸면 배치넣기.js·build.js가 이 값을 올려 캐시를 비움
 // 포털 창 안에서 연다는 표시(html data-in-portal) → 도구 맨 위 줄이 오른쪽에 닫기 버튼 자리를 비움 (2026-10-28)
 // 라이브러리(엑셀·PDF)는 사이트 안 design/lib/ — data: 창에선 ../lib/ 주소가 안 통해서 진짜 주소로 바꿔 넣고 data-lib에도 알려 줌 (2026-11-23, 외부 CDN 없이)
 function inPortal(b){try{var lib=new URL('design/lib/',location.href).href,h=new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)}));
