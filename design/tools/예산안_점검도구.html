@@ -321,6 +321,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "Pretendard","Malgun G
 
 /* 전북 예산도구 (2026-12-01) — 배치만, 색은 기존 변수·기존 카드 색 그대로 */
 #jbtool,#toolbox{max-width:1130px;margin:0 auto}
+@media print{.tb-wrap .jb-back,.tb-wrap .jb-head{display:none!important}}
 .jb-head{padding:6px 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}
 .jb-head h1{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;font-size:28px;line-height:1.35;color:var(--navy);letter-spacing:-.03em}
 .jb-head h1 small{align-self:flex-start;font-size:13.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--green-soft);color:var(--green)}
@@ -455,7 +456,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "Pretendard","Malgun G
       <p class="jb-hint">시트·열 이름은 해마다 조금 달라도 내용을 보고 어떤 표인지 알아봐요. (.xlsx, .xls)</p>
       <label class="jb-drop" id="jbDrop">
         <input type="file" id="jbFile" accept=".xlsx,.xls" multiple hidden>
-        <span class="big">현황 엑셀 파일을 여기에 끌어다 놓거나 눌러서 고르세요</span>
+        <span class="big">현황 엑셀 파일을 여기에 끌어다 놓거나 눌러서 골라요</span>
         <span class="small">학교기본운영비 현황 · 통합교부사업비(구 총액배분사업비) 학교별 현황 — 여러 개 한 번에</span>
       </label>
       <div class="jb-files" id="jbFiles"></div>
@@ -466,7 +467,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "Pretendard","Malgun G
       <h2><span class="jb-num">02</span>학교 고르기</h2>
       <p class="jb-hint">학교명 일부만 적어도 찾아요. (예: 정주고, 정주고등학교)</p>
       <div class="jb-tools">
-        <input type="search" id="jbSchool" placeholder="학교명을 적으세요" autocomplete="off">
+        <input type="search" id="jbSchool" placeholder="학교명 (예: 정주고)" autocomplete="off">
         <select id="jbYear" aria-label="학년도" hidden></select>
         <span class="jb-note" id="jbCnt"></span>
       </div>
@@ -480,11 +481,11 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "Pretendard","Malgun G
       <div id="jbStats"></div>
 
       <h3>사업별 편성 점검 <small class="jb-unit">(기준금액: 천원 · 예산 편성액: 원)</small></h3>
-      <p class="jb-hint">예산 편성액 = 기준금액 × 권장비율을 원 단위로 올림한 최소 금액이에요. <b>노란 칸</b>이 기준금액에 들어간 금액이에요. 실제 편성은 이 금액 이상(감염병예방관리는 1% 내외)으로 잡으세요.</p>
+      <p class="jb-hint">예산 편성액 = 기준금액 × 권장비율을 원 단위로 올림한 최소 금액이에요. <b>노란 칸</b>이 기준금액에 들어간 금액이에요. 실제 편성은 이 금액 이상(감염병예방관리는 1% 내외)으로 잡아요.</p>
       <div class="jb-extra">
         <label>특수학급 수 <input type="number" id="jbSpC" min="0" step="1" value="0"></label>
         <label>특수학급 학생 수 <input type="number" id="jbSpS" min="0" step="1" value="0"></label>
-        <span>특수학급이 있으면 적어 주세요 (현황 엑셀에 없는 값)</span>
+        <span>특수학급이 있으면 적어요 (현황 엑셀에 없는 값)</span>
       </div>
       <div class="jb-tblwrap"><table class="jb-tbl jb-chk" id="jbRules"></table></div>
 
@@ -496,7 +497,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "Pretendard","Malgun G
         <button type="button" class="jb-btn ghost" id="jbPrint">인쇄 / PDF 저장</button>
         <button type="button" class="jb-btn ghost" id="jbClear">🗑 초기화</button>
       </div>
-      <p class="jb-foot">근거 쪽수: 공립 = 「2027학년도 학교회계 예산편성 및 운영지침」, 사립 = 「2027학년도 사학기관 예산편성 및 운영지침(교비회계)」, 공립 권장사업 = 「통합교부사업비 등 세부사항」. 지침이 바뀌면 쪽수·비율을 다시 확인하세요.</p>
+      <p class="jb-foot">근거 쪽수: 공립 = 「2027학년도 학교회계 예산편성 및 운영지침」, 사립 = 「2027학년도 사학기관 예산편성 및 운영지침(교비회계)」, 공립 권장사업 = 「통합교부사업비 등 세부사항」. 지침이 바뀌면 쪽수·비율을 다시 확인해요.</p>
     </div>
   </section>
 </div>
@@ -1049,7 +1050,12 @@ $("jbClear").addEventListener("click", function(){
   if (!confirm("올린 파일과 계산 결과를 모두 지울까요?")) return;
   files = []; picked = null; lastRes = null; renderFiles(); draw(); say("");
 });
-if (location.hash === "#jb" || location.hash === "#box"){ var go = document.querySelector('[data-go="' + location.hash.slice(1) + '"]'); if (go) setTimeout(function(){ go.click(); }, 0); }
+/* 부서 요구안 취합 틀 높이: 사본(tools/)이 알려 주는 높이에 맞춤 */
+window.addEventListener("message", function(e){
+  var fr = document.getElementById("reqFrame");
+  if (fr && e.source === fr.contentWindow && e.data && typeof e.data.budgetReqH === "number") fr.style.height = Math.max(400, Math.min(e.data.budgetReqH, 30000)) + "px";
+});
+if (/^#(jb|box|bt|req)$/.test(location.hash)){ var go = document.querySelector('[data-go="' + (location.hash === '#bt' ? 'box' : location.hash.slice(1)) + '"]'); if (go) setTimeout(function(){ go.click(); }, 0); }
 })();
 </script>
 <footer class="design-author-credit" style="text-align:center;padding:16px;font:12px/1.8 Malgun Gothic,sans-serif;color:#647892">제작자: 정주고등학교 박지은 / 문의: ican6363@naver.com</footer><div class="brand-tool-footer">제작자: 정주고등학교 박지은 <a href="https://open.kakao.com/o/g4Tap2Ri" target="_blank" rel="noopener">카카오 오픈채팅 문의 ↗</a></div></body>
