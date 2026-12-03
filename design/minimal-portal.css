@@ -190,3 +190,7 @@ body.searching .l3page .mini-row .cat-block{grid-column:1}
  .portal-release-head,.portal-release-body,.portal-release-credit{padding-inline:13px}
  .portal-release-head h2{font-size:19px}
 }
+/* 2026-12-03: 도구 창 위 바 — 제목은 도구 안에 이미 있어 숨기고, 아래 가로선도 없앰 */
+#toolModal .tmodal-bar{border-bottom:0!important;box-shadow:none!important}
+#toolModal .tmodal-bar #tmodal-title{visibility:hidden}
+@media(max-width:620px){#toolModal .tmodal-bar #tmodal-title{display:none}}
