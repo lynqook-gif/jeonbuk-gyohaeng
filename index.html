@@ -356,9 +356,9 @@
   .l3page .cat-block .note{margin-top:12px !important}
   .ls-list a span{word-break:keep-all;line-height:1.4}
 </style>
-<link rel="stylesheet" href="design/minimal-portal.css?v=20261203-1">
+<link rel="stylesheet" href="design/minimal-portal.css?v=20261206-2">
 <script defer src="news.js?v=20261201-1"></script>
-<script defer src="design/minimal-portal.js?v=20261130-1"></script>
+<script defer src="design/minimal-portal.js?v=20261206-2"></script>
 </head>
 <body>
 
@@ -422,8 +422,8 @@
       <div class="tool" data-key="여비 출장 국내여비 관외 일비 식비 숙박 교통비 관용차 NEIS 근무상황부 결재 문안">
         <div class="head" onclick="toggle(this)"><span class="ic">🧳</span><span class="tt"><b>국내출장 여비 계산기</b><span>교통비 + 일비 + 식비 + 숙박비 · 결재 문안</span></span><span class="arw">▼</span></div>
         <div class="body">
-          <div class="row"><div class="field"><label>⬆ NEIS 근무상황부 엑셀 올리기 (선택)</label><input id="tv_xlsx" type="file" accept=".xls,.xlsx,.csv"></div></div>
-          <div class="note" id="tv_xlsxStatus" style="margin:8px 0 12px">복무 → 출장관리 → 근무상황부출력 → 저장(XLS). ‘관외’ 첫 건을 채워요. 끌어다 놓아도 돼요.</div>
+          <label class="portal-upload tv-upload" for="tv_xlsx" style="display:block;cursor:pointer;text-align:center;margin:4px 0 8px">⬆ NEIS 근무상황부 엑셀 올리기 (선택)<span style="display:block;font-weight:400;font-size:12.5px;color:#52657d;margin-top:2px">눌러서 고르거나 여기에 끌어다 놓으세요</span><input id="tv_xlsx" type="file" accept=".xls,.xlsx,.csv" style="display:none"></label>
+          <div class="note" id="tv_xlsxStatus" style="margin:8px 0 12px">복무 → 출장관리 → 근무상황부출력 → 저장(XLS). ‘관외’ 첫 건을 채워요.</div>
           <div class="row"><div class="field"><label>출장자 (문안용)</label><input id="tv_name" type="text" placeholder="성명"></div><div class="field"><label>출장지 (문안용)</label><input id="tv_place" type="text"></div></div>
           <div class="row"><div class="field"><label>시작일</label><input id="tv_from" type="date" onchange="tvDays()"></div><div class="field"><label>종료일</label><input id="tv_to" type="date" onchange="tvDays()"></div></div>
           <div class="row"><div class="field"><label>용무 (문안용)</label><input id="tv_purpose" type="text"></div></div>
@@ -443,7 +443,7 @@
           <div class="field" style="margin-top:12px"><label>결재 문안</label><textarea id="tv_text" rows="9" placeholder="계산하면 문안이 만들어져요."></textarea></div>
           <label class="switch"><input type="checkbox" id="tv_attach" checked onchange="tvText()"> 끝에 “붙임 여비원인행위서 1부. 끝.” 넣기</label>
           <button class="calc-btn" onclick="tvCopy(this)" style="margin-top:10px">📋 문안 복사</button>
-          <div class="note">일비·식비 1일 25,000원, 숙박비 상한 서울 100,000·광역시 80,000·그 밖 70,000원이에요(공무원 여비 규정 별표 2). 근무지 내 출장은 4시간 이상 20,000원·미만 10,000원(제18조).</div>
+          <div class="note">일비·식비 1일 25,000원, 숙박비 상한 서울 100,000·광역시 80,000·그 밖 70,000원이에요(공무원 여비 규정 별표 2, 2026. 6. 30. 개정 기준). 근무지 내 출장은 4시간 이상 20,000원·미만 10,000원, 공무용 차량을 쓰면 10,000원 줄여요(제18조).</div>
         </div>
       </div>
 
@@ -499,13 +499,13 @@
     <aside class="lside">
       <div class="ls-head"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>도구함</div>
       <nav class="ls-list" aria-label="분류">
-        <a class="on" data-f="all" onclick="fcat('all')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M7.5 9h2M12 9h4.5M7.5 13h2M12 13h4.5M7.5 17h2M12 17h4.5"/></svg><span>전체 서식</span><b>10</b></a>
+        <a class="on" data-f="all" onclick="fcat('all')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M7.5 9h2M12 9h4.5M7.5 13h2M12 13h4.5M7.5 17h2M12 17h4.5"/></svg><span>전체 도구</span><b>10</b></a>
         <a data-f="g-mulpum" onclick="fcat('g-mulpum')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5 12 4l8.5 4.5v8L12 21l-8.5-4.5Z"/><path d="M3.5 8.5 12 13l8.5-4.5M12 13v8"/></svg><span>물품</span><b>4</b></a>
         <a data-f="g-gongsa" onclick="fcat('g-gongsa')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg><span>공사</span><b>2</b></a>
         <a data-f="g-sein" onclick="fcat('g-sein')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.6 0-2.6.8-2.6 2s1.2 1.6 2.6 2 2.6.8 2.6 2-1 2-2.6 2c-1.1 0-2-.4-2.5-1.2M12 6.5V8M12 16v1.5"/></svg><span>세입</span><b>2</b></a>
         <a data-f="g-yesan" onclick="fcat('g-yesan')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>예산</span><b>1</b></a>
         <a data-f="g-unwi" onclick="fcat('g-unwi')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6M8.5 11.5h7"/></svg><span>학교운영위원회</span><b>1</b></a>
-        <a data-f="g-common" onclick="fcat('g-common')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span>공통문서</span><b>1</b></a>
+        <a data-f="g-common" onclick="fcat('g-common')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span>공통·문서</span><b>1</b></a>
       </nav>
       <div class="ls-cta"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M8.5 8h6M8.5 12h4"/><path d="m18.5 11.5 2 2-6 6H12.5v-2Z"/></svg><p>필요한 서식을<br>빠르게 찾아보세요.</p><button onclick="var t=document.getElementById('topSearch');t.focus();t.scrollIntoView({block:'center'})">서식 찾기 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     </aside>
@@ -521,7 +521,7 @@
         <a data-f="g-sein" onclick="fcat('g-sein')">세입<small>(2)</small></a>
         <a data-f="g-yesan" onclick="fcat('g-yesan')">예산<small>(1)</small></a>
         <a data-f="g-unwi" onclick="fcat('g-unwi')">학교운영위원회<small>(1)</small></a>
-        <a data-f="g-common" onclick="fcat('g-common')">공통문서<small>(3)</small></a>
+        <a data-f="g-common" onclick="fcat('g-common')">공통·문서<small>(3)</small></a>
       </div>
     <!-- 물품 -->
     <div class="cat-block" id="g-mulpum" data-cat="물품">
@@ -784,7 +784,7 @@
     window._cur = panelId;
     const p=document.getElementById(panelId);
     document.body.classList.toggle('page-l3', !!(p && p.classList.contains('l3page')));
-    const t=document.getElementById('topSearch'); if(t) t.placeholder = ({'sec-forms':'서식 검색하기 (예: 하자검사대장)','guide':'지침 검색하기 (예: 계약)','sec-links':'사이트 검색하기'})[panelId] || '통합검색';
+    const t=document.getElementById('topSearch'); if(t) t.placeholder = ({'sec-forms':'도구 검색하기','guide':'지침 검색하기','sec-links':'사이트 검색하기'})[panelId] || '통합검색';
   }
   /* 서식 화면 분류 보기 (전체 / 물품 / 공사 …) */
   function fcat(id){
@@ -947,10 +947,11 @@
   <iframe id="tmodal-frame" title="도구"></iframe>
 </div>
 <script>
-window.TOOL_V='202612030710'; // 도구 파일(design/tools/)을 바꾸면 배치넣기.js·build.js가 이 값을 올려 캐시를 비움
+window.TOOL_V='202612061640'; // 도구 파일(design/tools/)을 바꾸면 배치넣기.js·build.js가 이 값을 올려 캐시를 비움
 // 포털 창 안에서 연다는 표시(html data-in-portal) → 도구 맨 위 줄이 오른쪽에 닫기 버튼 자리를 비움 (2026-10-28)
 // 라이브러리(엑셀·PDF)는 사이트 안 design/lib/ — data: 창에선 ../lib/ 주소가 안 통해서 진짜 주소로 바꿔 넣고 data-lib에도 알려 줌 (2026-11-23, 외부 CDN 없이)
 function inPortal(b){try{var lib=new URL('design/lib/',location.href).href,h=new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0)}));
+h=h.replace(/<script\b[^>]*cloudflareinsights[^>]*>\s*<\/script>/gi,''); // 방문 통계 스크립트는 도구 안에서 빼기(콘솔 오류 방지, 2026-12-06)
 h=h.replace(/(<script\b[^>]*\bsrc=")\.\.\/lib\//g,function(m,p){return p+lib;});
 h=/<html[\s>]/i.test(h)?h.replace(/<html(?=[\s>])/i,'<html data-in-portal data-lib="'+lib+'"'):h.replace(/^(\s*<!doctype[^>]*>)?/i,function(m,p){return (p||'')+'<script>document.documentElement.setAttribute("data-in-portal","");document.documentElement.setAttribute("data-lib",'+JSON.stringify(lib)+')<\/script>';});
 // The data: iframe cannot use relative styles or directly access same-origin fonts.

@@ -5,7 +5,7 @@
 // 틀(공통 화면 스타일·brand-tool-2026 색 블록·안내띠·크레딧)은 원문공개율 도구 것을 빌림(첨부파일 변환기와 같은 방식).
 const fs = require("fs"), path = require("path");
 const design = path.join(__dirname, ".."), root = path.join(design, ".."), idxPath = path.join(root, "index.html");
-const BUDGET = path.join(root, "..", "..", "GitHub_Pages", "budget", "교행e의 본예산 길라잡이.html");
+const BUDGET = [path.join(root, "..", "..", "GitHub_Pages", "budget", "교행e의 본예산 길라잡이.html"), "D:/project/GitHub_Pages/budget/교행e의 본예산 길라잡이.html"].find(f => fs.existsSync(f)); // 폴더가 바로가기(링크)로 옮겨져도 찾게
 const NAME = "예산안_점검도구.html", TITLE = "예산안 점검 (전북 예산도구)";
 const shell = fs.readFileSync(path.join(design, "tools", "원문공개율_자체점검_도우미.html"), "utf8");
 const src = fs.readFileSync(BUDGET, "utf8");
@@ -48,7 +48,7 @@ if (!strip || credit.length > 2000) throw new Error("원문공개율 틀 구조�
 
 const body = `<div class="wrap">
 <header>
-  <h1>📊 예산안 점검</h1>
+  <h1>예산안 점검</h1>
   <p>전북교육청 공문의 학교기본운영비·통합교부사업비(구 총액배분사업비) 현황 엑셀로 우리 학교 배분액과 지침 편성액(도서구입비·학생자치경비 등)을 계산해요.</p>
 </header>
 ${sec}
