@@ -1054,8 +1054,10 @@ $("jbClear").addEventListener("click", function(){
 window.addEventListener("message", function(e){
   var fr = document.getElementById("reqFrame");
   if (fr && e.source === fr.contentWindow && e.data && typeof e.data.budgetReqH === "number") fr.style.height = Math.max(400, Math.min(e.data.budgetReqH, 30000)) + "px";
+  var ef = document.getElementById("eduFrame");
+  if (ef && e.source === ef.contentWindow && e.data && typeof e.data.budgetEduH === "number") ef.style.height = Math.max(300, Math.min(e.data.budgetEduH, 5000)) + "px";
 });
-if (/^#(jb|box|bt|req)$/.test(location.hash)){ var go = document.querySelector('[data-go="' + (location.hash === '#bt' ? 'box' : location.hash.slice(1)) + '"]'); if (go) setTimeout(function(){ go.click(); }, 0); }
+if (/^#(jb|box|bt|req|edu|edupub)$/.test(location.hash)){ var go = document.querySelector('[data-go="' + (location.hash === '#bt' ? 'box' : location.hash.slice(1)) + '"]'); if (go) setTimeout(function(){ go.click(); }, 0); }
 })();
 </script>
 <footer class="design-author-credit" style="text-align:center;padding:16px;font:12px/1.8 Malgun Gothic,sans-serif;color:#647892">제작자: 정주고등학교 박지은 / 문의: ican6363@naver.com</footer><div class="brand-tool-footer">제작자: 정주고등학교 박지은</div></body>

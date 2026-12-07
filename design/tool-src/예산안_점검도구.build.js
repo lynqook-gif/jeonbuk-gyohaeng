@@ -7,22 +7,24 @@ const fs = require("fs"), path = require("path");
 const design = path.join(__dirname, ".."), root = path.join(design, ".."), idxPath = path.join(root, "index.html");
 const BUDGET = [path.join(root, "..", "..", "GitHub_Pages", "budget", "교행e의 본예산 길라잡이.html"), "D:/project/GitHub_Pages/budget/교행e의 본예산 길라잡이.html"].find(f => fs.existsSync(f)); // 폴더가 바로가기(링크)로 옮겨져도 찾게
 const NAME = "예산안_점검도구.html", TITLE = "예산안 점검 (전북 예산도구)";
-const shell = fs.readFileSync(path.join(design, "tools", "원문공개율_자체점검_도우미.html"), "utf8");
-const src = fs.readFileSync(BUDGET, "utf8");
+// 줄바꿈: 작업본은 CRLF(git autocrlf), 올라간 것은 LF → 읽을 때 LF로 맞춰 아래 정규식·split이 둘 다 되게 (2026-12-07)
+const lf = t => t.replace(/\r\n/g, "\n");
+const shell = lf(fs.readFileSync(path.join(design, "tools", "원문공개율_자체점검_도우미.html"), "utf8"));
+const src = lf(fs.readFileSync(BUDGET, "utf8"));
 
 function pick(re, what){ const m = src.match(re); if (!m) throw new Error("본예산 HTML에서 못 찾음: " + what); return m[0]; }
 // 1) 색 변수(본예산 :root) + 도구 배치 CSS
 const vars = pick(/:root\{[\s\S]*?\}/, ":root 색 변수");
 let css = pick(/<style id="jbtool-css">[\s\S]*?<\/style>/, "jbtool-css")
   .replace('<style id="jbtool-css">', "").replace("</style>", "")
-  .split("\n").filter(l => !/^\.pick|^@media \(max-width:900px\)\{\.pick|^\.tb-|^@media \(max-width:760px\)\{\.tb-list|^\.jb-back/.test(l)).join("\n");
+  .split(/\r?\n/).filter(l => !/^\.pick|^@media \(max-width:900px\)\{\.pick|^\.tb-|^@media \(max-width:760px\)\{\.tb-list|^\.jb-back/.test(l)).join("\n");
 // 2) 화면(섹션): 숨김·제목·도구함 돌아가기 줄 빼기
 let sec = pick(/<section id="jbtool" hidden>[\s\S]*?<\/section>/, "section#jbtool")
   .replace('<section id="jbtool" hidden>', '<section id="jbtool">')
   .replace(/\s*<p class="jb-back">[\s\S]*?<\/p>/, "")
   .replace(/\s*<div class="jb-head">[\s\S]*?<\/div>/, "");
 // 3) 스크립트
-const js = pick(/<script>\n\/\* ===== 전북 예산도구[\s\S]*?<\/script>/, "전북 예산도구 스크립트");
+const js = pick(/<script>\r?\n\/\* ===== 전북 예산도구[\s\S]*?<\/script>/, "전북 예산도구 스크립트");
 
 const style = `<style id="jbtool-src">
 /* 본예산 길라잡이 전북 예산도구와 같은 배치·색 변수 (복사본 — 원본은 본예산 HTML) */
@@ -38,10 +40,10 @@ if (!libCheck.includes("ExcelJS")) throw new Error("원문공개율 라이브러
 
 const head = shell.slice(0, shell.indexOf("<body"))
   .replace(/<title>[^<]*<\/title>/, `<title>${TITLE}</title>`)
-  .replace(/<style id="tool-layout-2026">[\s\S]*?<\/style>\n?/, "")
-  .replace(/<script src="\.\.\/lib\/[^"]*"><\/script>\n?/g, "")
-  .replace(/<script>\/\* 라이브러리는 사이트 안[\s\S]*?<\/script>\n?/, "");
-const strip = shell.match(/<div class="brand-tool-strip[^"]*">[\s\S]*?<\/div>\n/)[0]
+  .replace(/<style id="tool-layout-2026">[\s\S]*?<\/style>\r?\n?/, "")
+  .replace(/<script src="\.\.\/lib\/[^"]*"><\/script>\r?\n?/g, "")
+  .replace(/<script>\/\* 라이브러리는 사이트 안[\s\S]*?<\/script>\r?\n?/, "");
+const strip = shell.match(/<div class="brand-tool-strip[^"]*">[\s\S]*?<\/div>\r?\n/)[0]
   .replace(/ tl-merge/, "").replace(/<strong>[^<]*<\/strong>/, `<strong>${TITLE}</strong>`);
 const credit = shell.slice(shell.indexOf('<footer class="design-author-credit"'));
 if (!strip || credit.length > 2000) throw new Error("원문공개율 틀 구조가 바뀜 — 확인 필요");
