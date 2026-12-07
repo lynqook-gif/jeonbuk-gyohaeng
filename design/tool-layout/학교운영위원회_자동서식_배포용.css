@@ -7,7 +7,6 @@
  body>.brand-tool-strip>div>small{display:none!important}
  body>.app .sidebar>.brand{display:none!important}
 }
-/* 2026-11-30 겹침 정리: 문의 링크는 맨 아래 크레딧 줄(제작자 · 카카오 오픈채팅 문의) 하나만 → 따로 열었을 때 위 안내띠의 문의 링크는 숨김 */
-body>.brand-tool-strip>a[href*="open.kakao.com"]{display:none!important}
+/* 2026-12-07 문의 링크는 위 안내띠(문의·건의 ↗) 하나만 — 맨 아래 크레딧 줄은 제작자만 */
 /* 포털 안에서는 위 줄에 도구 이름이 있으니 휴대폰에서도 메뉴 위 제목은 숨김 */
 html[data-in-portal] body>.app .sidebar>.brand{display:none!important}

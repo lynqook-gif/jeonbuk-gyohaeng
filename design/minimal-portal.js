@@ -120,12 +120,12 @@
     badge.setAttribute('aria-hidden', 'true');
   });
   q('#sec-calc .wrap').insertAdjacentHTML('afterbegin', '<div class="fbanner"><div><h2>업무 계산기</h2></div></div>');
-  q('#foot .wrap').innerHTML = '<span>' + credit + '</span><a target="_blank" rel="noopener" href="' + contact + '">카카오 오픈채팅 ↗</a>';
+  q('#foot .wrap').innerHTML = '<span>' + credit + '</span>'; // 2026-12-07 문의는 위 문의·건의 버튼 하나만
   const toolBar = q('.tmodal-bar');
   toolBar.insertAdjacentHTML('afterbegin', logo());
   const close = toolBar.querySelector('button');
-  // 2026-11-30 제작자·문의는 도구 맨 아래 한 줄(제작자 · 카카오 오픈채팅 문의)만 → 위 줄에서는 뺌
-  close.insertAdjacentHTML('beforebegin', '<button class="portal-pill portal-tool-home" type="button">← 홈</button>');
+  // 2026-12-07 문의는 위 줄 문의·건의 하나만(도구 맨 아래 줄은 제작자만)
+  close.insertAdjacentHTML('beforebegin', '<button class="portal-pill portal-tool-home" type="button">← 홈</button>' + contactLink);
   close.classList.add('portal-pill', 'primary');
   toolBar.querySelector('.portal-tool-home').addEventListener('click', () => {
     closeTool();
