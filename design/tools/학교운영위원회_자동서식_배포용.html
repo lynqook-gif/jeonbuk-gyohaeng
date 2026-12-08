@@ -599,10 +599,11 @@ function renderBase(){
         <textarea rows="2" oninput="S.agendas[${i}].speak=this.value; sync()" placeholder="위원(○○○) 변경하는 이유에 대해 질의함">${esc(a.speak)}</textarea></div>
       <div class="dgrid">
         <div class="fld"><label>제안부서</label><input value="${esc(a.dept)}" oninput="S.agendas[${i}].dept=this.value; sync()"></div>
-        <div class="fld"><label>찬성</label><input value="${esc(a.yes)}" oninput="S.agendas[${i}].yes=this.value; sync()" placeholder="6"></div>
+        <div class="fld"><label>찬성</label><input title="비우면 출석 위원 수(${attendMembers().length}명)로 자동" value="${esc(a.yes)}" oninput="S.agendas[${i}].yes=this.value; sync()" placeholder="${attendMembers().length}"></div>
         <div class="fld"><label>반대</label><input value="${esc(a.no)}" oninput="S.agendas[${i}].no=this.value; sync()" placeholder="0"></div>
         <div class="fld"><label>결정</label><select onchange="S.agendas[${i}].result=this.value; sync()">${RESULTS.map(r=>`<option ${a.result===r?'selected':''}>${r}</option>`).join('')}</select></div>
       </div>
+      <div id="vw_${i}">${voteWarnTxt(a)}</div>
       <div class="dgrid" style="margin-top:8px; grid-template-columns:2fr 1fr;">
         <div class="fld"><label>보고사항 (회의록 '다.' 줄 — 비우면 줄 없음)</label><input value="${esc(a.etc)}" oninput="S.agendas[${i}].etc=this.value; sync()"></div>
         <div class="fld"><label>안건 설명자 (시나리오)</label><input value="${esc(a.presenter||'')}" oninput="S.agendas[${i}].presenter=this.value; sync()" placeholder="${esc(S.scPresenter||'담당자')}"></div>
@@ -633,6 +634,28 @@ function renderBase(){
 function sync(){
   const ph = (id, v) => { const el = document.getElementById(id); if(el) el.placeholder = '비우면 자동: ' + v; };
   ph('f_resultDocNo', nextNo(S.docNo)); ph('f_resultNoticeNo', nextNo(S.noticeNo));
+  S.agendas.forEach((a,i)=>{ const el = document.getElementById('vw_'+i); if(el) el.innerHTML = voteWarnTxt(a); });
+}
+/* 표결 숫자 점검: 찬성+반대가 출석 위원 수와 다르면 알림 (찬성·반대를 비우면 출석 전원 찬성으로 자동) */
+function voteOff(a){
+  const n = attendMembers().length, typed = (a.yes!=='' && a.yes!=null) || (a.no!=='' && a.no!=null);
+  if(!n || !typed) return false;
+  const v = hwptVote(a);
+  return (Number(v.yes)||0) + (Number(v.no)||0) !== n;
+}
+function voteWarnTxt(a){
+  if(!voteOff(a)) return '';
+  const v = hwptVote(a);
+  return `<p class="note" style="color:#c0392b; margin:6px 0 0;">⚠ 찬성 ${esc(v.yes)} + 반대 ${esc(v.no)} = ${(Number(v.yes)||0)+(Number(v.no)||0)}표인데 출석 위원은 ${attendMembers().length}명이에요. 전원 찬성이면 찬성·반대 칸을 비워 두세요.</p>`;
+}
+function voteFix(){ S.agendas.forEach(a=>{ if(voteOff(a)){ a.yes=''; a.no=''; } }); render(); }
+function voteWarnBox(){
+  const off = hwptItems(true).map((a,i)=>({a,i})).filter(x=>!x.a.session && voteOff(x.a));
+  if(!off.length) return '';
+  return `<div class="no-print" style="border:1px solid #e3a5a0; background:#fff4f3; color:#8a2a22; border-radius:6px; padding:8px 12px; margin-bottom:4mm; font:13px/1.7 'Malgun Gothic',sans-serif;">
+    ⚠ 출석 위원은 ${attendMembers().length}명인데 찬성+반대 수가 다른 안건이 있어요: ${off.map(x=>`제${x.i+1}안(${esc(x.a.name)}) ${esc(hwptVote(x.a).yes)}+${esc(hwptVote(x.a).no)}표`).join(', ')}<br>
+    엑셀 양식의 예시 숫자(6, 0)가 그대로 들어갔을 수 있어요.
+    <button class="btn sm" style="margin-left:6px;" onclick="voteFix()">출석 수로 맞추기 (전원 찬성)</button></div>`;
 }
 
 /* ───────────── 문서 공통 조각 ───────────── */
@@ -1029,8 +1052,8 @@ function dlSheet(rows, name, fname){
 function tmplAgenda(){
   dlSheet([
     ['안건명','제안부서','발언내용(회의록)','찬성','반대','결정','보고사항(회의록)','설명자(시나리오)'],
-    ['2026학년도 ○○ 운영계획 변경(안)','행정실','위원(○○○) 질의함\n담당자 답변함','6','0','원안 가결',''],
-    ['2026학년도 학교규칙 개정(안)','교무실','','6','0','원안 가결',''],
+    ['2026학년도 ○○ 운영계획 변경(안)','행정실','위원(○○○) 질의함\n담당자 답변함','','','원안 가결',''],
+    ['2026학년도 학교규칙 개정(안)','교무실','','','','원안 가결',''],
   ], '안건', '안건목록_업로드양식.xlsx');
 }
 function tmplMember(){
@@ -1164,8 +1187,8 @@ function tmplAll(){
 
   const wsA = XLSX.utils.aoa_to_sheet([
     ['안건명','제안부서','발언내용(회의록)','찬성','반대','결정','보고사항(회의록)','설명자(시나리오)'],
-    ['2026학년도 ○○ 운영계획 변경(안)','행정실','위원(○○○) 질의함\n담당자 답변함','6','0','원안 가결',''],
-    ['2026학년도 학교규칙 개정(안)','교무실','','6','0','원안 가결',''],
+    ['2026학년도 ○○ 운영계획 변경(안)','행정실','위원(○○○) 질의함\n담당자 답변함','','','원안 가결',''],
+    ['2026학년도 학교규칙 개정(안)','교무실','','','','원안 가결',''],
   ]); wsA['!cols'] = [{wch:40},{wch:12},{wch:30},{wch:6},{wch:6},{wch:12},{wch:24}];
   XLSX.utils.book_append_sheet(wb, wsA, '안건');
 
@@ -1871,7 +1894,7 @@ Object.assign(RENDER, {
   d7(){ const v = hwV('minutes'), items = hwptItems(true);
     const th = 'border:1px solid #000; padding:1.5mm 2mm; font-weight:700; text-align:left;', td = 'border:1px solid #000; padding:1.5mm 2mm; text-align:left;';
     const box = 'border:1px solid #000; padding:.6mm 2mm; font-size:10pt;';
-    return `<div style="display:flex; justify-content:space-between; margin-bottom:2mm;">
+    return voteWarnBox() + `<div style="display:flex; justify-content:space-between; margin-bottom:2mm;">
       <table style="border-collapse:collapse;">
         <tr><td style="${box}">등록번호</td><td style="${box} width:40mm;">${v.regNo}</td></tr>
         <tr><td style="${box}">등록일자</td><td style="${box} text-align:center;">${v.mdateDot0}</td></tr>
