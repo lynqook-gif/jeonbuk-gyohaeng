@@ -401,7 +401,7 @@ function maskName(name){
   return n;
 }
 const mn = name => S.maskNames ? maskName(name) : name;
-// 문장 속 이름 마스킹: "유삼석 위원장님", "담당자 박지은" 등에서 등록된 위원/담당자/간사 이름만 치환
+// 문장 속 이름 마스킹: "홍길동 위원장님", "담당자 김하늘" 등에서 등록된 위원/담당자/간사 이름만 치환
 function maskInText(text){
   if(!S.maskNames || !text) return text;
   let t = text;
@@ -2022,5 +2022,5 @@ function renderAtt(){
 }
 renderNav();
 </script>
-<footer class="design-author-credit no-print" style="text-align:center;padding:16px;font:12px/1.8 Malgun Gothic,sans-serif;color:#647892">제작자: 정주고등학교 박지은 / 문의: ican6363@naver.com</footer><div class="brand-tool-footer">제작자: 정주고등학교 박지은</div></body>
+<footer class="design-author-credit no-print" style="text-align:center;padding:16px;font:12px/1.8 Malgun Gothic,sans-serif;color:#647892">제작자: 교행e</footer><div class="brand-tool-footer">제작자: 교행e</div></body>
 </html>

@@ -469,9 +469,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.65 "Pretendard","Malgun G
 
     <div class="jb-card jb-up" id="jbPick" hidden>
       <h2><span class="jb-num">02</span>학교 고르기</h2>
-      <p class="jb-hint">학교명 일부만 적어도 찾아요. (예: 정주고, 정주고등학교)</p>
+      <p class="jb-hint">학교명 일부만 적어도 찾아요. (예: 전주고, 전주고등학교)</p>
       <div class="jb-tools">
-        <input type="search" id="jbSchool" placeholder="학교명 (예: 정주고)" autocomplete="off">
+        <input type="search" id="jbSchool" placeholder="학교명 (예: 전주고)" autocomplete="off">
         <select id="jbYear" aria-label="학년도" hidden></select>
         <span class="jb-note" id="jbCnt"></span>
       </div>
@@ -804,7 +804,7 @@ function draw(){
   renderResult(m[hit], prevYear && (prevYear.base || prevYear.proj) ? prevYear : null);
 }
 
-/* ---------- 계산 (2026 정주고 '예산안 점검' 표 모양: 윗표 = 현황 한 줄, 아래표 = 사업별 편성 점검) ---------- */
+/* ---------- 계산 (2026 '예산안 점검' 표 모양: 윗표 = 현황 한 줄, 아래표 = 사업별 편성 점검) ---------- */
 var CHK_COLS = [["kyo", "교당"], ["geup", "급당"], ["hak", "학생당"], ["adj", "연차별 보정지수"], ["act", "학급교육활동비"], ["bld", "건물유지비"], ["sub", "기본운영비 소계"]];
 function pages(pri){
   return pri ? {lib: "사립(교비) 지침 94쪽", stu: "사립(교비) 지침 92쪽", self: "사립(교비) 지침 92쪽", libop: "사립(교비) 지침 270쪽", inf: "사립(교비) 지침 271쪽", cls: "사립(교비) 지침 266쪽", sp: "사립(교비) 지침 267쪽", info: "사립(교비) 지침 93쪽"}
@@ -1064,5 +1064,5 @@ window.addEventListener("message", function(e){
 if (/^#(jb|box|bt|req|edu|edupub)$/.test(location.hash)){ var go = document.querySelector('[data-go="' + (location.hash === '#bt' ? 'box' : location.hash.slice(1)) + '"]'); if (go) setTimeout(function(){ go.click(); }, 0); }
 })();
 </script>
-<footer class="design-author-credit" style="text-align:center;padding:16px;font:12px/1.8 Malgun Gothic,sans-serif;color:#647892">제작자: 정주고등학교 박지은 / 문의: ican6363@naver.com</footer><div class="brand-tool-footer">제작자: 정주고등학교 박지은</div></body>
+<footer class="design-author-credit" style="text-align:center;padding:16px;font:12px/1.8 Malgun Gothic,sans-serif;color:#647892">제작자: 교행e</footer><div class="brand-tool-footer">제작자: 교행e</div></body>
 </html>

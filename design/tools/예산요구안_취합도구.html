@@ -528,7 +528,7 @@
       <div class="files hidden" id="filesA"></div>
 
       <div class="tools">
-        <input type="text" class="search" id="schoolA" placeholder="학교명을 적으세요 (예: 정주고)">
+        <input type="text" class="search" id="schoolA" placeholder="학교명을 적으세요 (예: 전주고)">
         <span class="note" id="cntA"></span>
       </div>
       <div class="chips" id="chipsA"></div>
@@ -635,7 +635,7 @@
   </div>
 
   <div class="credit">
-    <span>제작 <b>정주고등학교 행정실 박지은</b></span>
+    <span>제작 <b>교행e</b></span>
     <span>🔒 넣은 파일과 입력한 내용은 이 컴퓨터 안에서만 처리돼요.</span>
   </div>
 </div>
@@ -1793,7 +1793,7 @@
     function junk(row){
       var j = (row||[]).join("").trim();
       if(j === "") return true;
-      if(/박지은|세출예산명세서|예산구분|^사업$/.test(j)) return true;
+      if(/\ubc15\uc9c0\uc740|교행e|세출예산명세서|예산구분|^사업$/.test(j)) return true;
       if(String(row[0]).trim() === "정책" && String(row[1]).trim() === "단위") return true;
       return false;
     }
@@ -2214,7 +2214,7 @@
 
 })();
 </script>
-<footer class="design-author-credit" style="text-align:center;padding:16px;font:12px/1.8 Malgun Gothic,sans-serif;color:#647892">제작자: 정주고등학교 박지은 / 문의: ican6363@naver.com</footer><div class="brand-tool-footer">제작자: 정주고등학교 박지은</div>
+<footer class="design-author-credit" style="text-align:center;padding:16px;font:12px/1.8 Malgun Gothic,sans-serif;color:#647892">제작자: 교행e</footer><div class="brand-tool-footer">제작자: 교행e</div>
 <style id="tool-layout-2026">
 /* 도구함 공통 배치 (Claude 담당, 2026-10-27) — 폭·간격·위치만. 색은 넣지 않는다(색은 Codex)
    맨 위 줄·본문·크레딧이 같은 시작선(--tl-gut, 화면 폭 vw 기준이라 안쪽 상자에서도 같은 값)을 쓰고, 간격은 --tl-gap 하나로 맞춘다
