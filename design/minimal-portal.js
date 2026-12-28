@@ -2,7 +2,7 @@
   const q = (selector) => document.querySelector(selector);
   const all = (selector) => [...document.querySelectorAll(selector)];
   const contact = 'https://open.kakao.com/o/g4Tap2Ri';
-  const credit = '제작자: 정주고등학교 박지은';
+  const credit = '제작자: 교행e';
   // original-muted uses the original artwork. The four SVG sketches remain available.
   const logoVariant = 'original-muted';
   const logoPath = 'design/gyohaeng-logos/' + logoVariant;

@@ -49,7 +49,7 @@ if(c.site==='food'){homeUpdates.classList.add('desk-food-updates');const compact
 
 const relatedSites=[["법인회계Master", "https://law.lynqook.workers.dev/"],["본예산 길라잡이", "https://lynqook-gif.github.io/budget-guide/"],["식단표 편집기", "https://lynqook-gif.github.io/food/"],["교복길라잡이", "https://gyobok-guide.lynqook.workers.dev/"],["급식췍", "https://lynqook-gif.github.io/meal-check/"],["재물콕", "https://jaemul.lynqook.workers.dev/"]];const related=document.createElement('section');related.className='desk-related-sites';related.innerHTML='<h3>교행e 사이트 바로가기</h3><div></div>';relatedSites.forEach(([label,url])=>{const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.innerHTML='<span>'+label+'</span><span aria-hidden="true">↗</span>';related.querySelector('div').append(link)});homeUpdates.after(related);
 if(c.site==='jeonbuk-gyohaeng'){document.querySelectorAll('.quick2').forEach(box=>{const heading=box.querySelector('h4,h3');if(heading)heading.textContent='교행e 사이트 바로가기';box.querySelectorAll('a').forEach(a=>a.remove());relatedSites.forEach(([label,url])=>{const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.innerHTML='<span>'+label+'</span><span aria-hidden="true">↗</span>';box.append(link)});});}
-document.querySelectorAll('footer.credit,footer#foot>.wrap').forEach(el=>{el.classList.add('desk-credit');el.innerHTML='<div>제작자: <b>정주고등학교 박지은</b></div><div>문의: <a href="mailto:ican6363@naver.com">ican6363@naver.com</a></div><div><a href="https://open.kakao.com/o/g4Tap2Ri" target="_blank" rel="noopener">카카오 오픈채팅 문의 ↗</a></div>'});
+document.querySelectorAll('footer.credit,footer#foot>.wrap').forEach(el=>{el.classList.add('desk-credit');el.innerHTML='<div>제작자: <b>교행e</b></div><div><a href="https://open.kakao.com/o/g4Tap2Ri" target="_blank" rel="noopener">카카오 오픈채팅 문의 ↗</a></div>'});
 })();
 
 /* BRAND-20261024 */
@@ -158,7 +158,7 @@ document.querySelectorAll('footer.credit,footer#foot>.wrap').forEach(el=>{el.cla
  if(site==='portal'){const search=document.querySelector('.hero2 .hsearch');if(search&&approvedBanner)approvedBanner.append(search)}
  if(site==='looks'){const roles=document.querySelector('.roleswitch');if(roles)bar.append(roles)}
  // Source footer content is not a business function. Keep author, use only Kakao for contact.
- document.querySelectorAll('footer.credit,footer#foot>.wrap,footer .desk-credit,.desk-credit').forEach(el=>{el.classList.add('brand-credit');el.replaceChildren(document.createTextNode('제작자: 정주고등학교 박지은'))});
+ document.querySelectorAll('footer.credit,footer#foot>.wrap,footer .desk-credit,.desk-credit').forEach(el=>{el.classList.add('brand-credit');el.replaceChildren(document.createTextNode('제작자: 교행e'))});
  document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{const p=a.closest('p,div');if(p&&p.textContent.trim().length<85&&!p.querySelector('input,button')){p.textContent='';p.hidden=true}else a.remove()});
 })();
 
