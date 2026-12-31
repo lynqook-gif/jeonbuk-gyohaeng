@@ -112,13 +112,31 @@ section{padding:26px}
 #drop p{margin:2px 0 0}
 #pickBtn{margin-top:14px;min-width:136px}
 .btn.pri:hover{background:#284c75}
-#slots li{padding:14px 16px;border-radius:12px;align-items:center}
-.mark{background:#edf5fd;color:#246cb3}
-#slots li:not(.on) .mark{font-size:0;border:2px solid #aac1da;background:white;width:18px;height:18px}
+#slots li{padding:14px 16px;border-radius:12px;align-items:flex-start}
+.mark{background:#edf5fd;color:#246cb3;margin-top:2px}
+#slots li:not(.on) .mark{font-size:0;border:2px solid #aac1da;background:white;width:18px;height:18px;margin-top:3px}
+.slot-body{flex:1;min-width:0}
+.slot-top{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.slot-top b{color:#13243a;line-height:1.35}
+.slot-st{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+#slots .on .slot-st{color:var(--navy);font-weight:700}
+.slot-tip{font-size:13px;line-height:1.45;color:var(--dim);margin-top:5px}
+.edu-guide{margin-top:14px;padding:16px 18px;border:1px solid #d4e2f0;border-radius:12px;background:#f7fafd}
+.edu-guide>b{display:block;font-size:15px;color:#13243a;margin-bottom:10px}
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edu-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.edu-box h3{margin:0 0 4px;font-size:15px;color:var(--navy)}
+.edu-path{margin:0 0 8px;font-size:13px;color:#246cb3;font-weight:700;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.edu-path em{font-style:normal;font-weight:400;color:var(--dim)}
+.edu-box ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:var(--ink)}
+.edu-box li{margin:2px 0}
+.edu-box li em{font-style:normal;color:var(--dim);font-size:13px}
 small{font-size:14px}
 .privacy{color:var(--dim);margin-top:18px}
 .privacy b{color:var(--navy)}
 .how{border-top:1px solid var(--line);padding-top:10px}
+.how ol ul{margin:4px 0 6px;padding-left:18px;color:var(--dim);font-size:15px}
+.how ol ul li{margin:2px 0}
 .how summary,footer summary{line-height:44px}
 #s1{padding-bottom:12px}
 footer{padding:0 16px 12px}
@@ -138,8 +156,12 @@ section{padding:17px 13px}
 #drop b{font-size:17px;text-wrap:balance;display:block}
 #drop p{font-size:14px}
 #slots{gap:7px;margin-top:10px}
-#slots li{padding:10px 12px}
-#slots li:not(.on)>span:last-child{display:flex;align-items:center;justify-content:space-between;flex:1}
+#slots li{padding:12px 13px}
+.slot-tip{margin-top:4px}
+.edu-guide{padding:14px 12px;margin-top:10px}
+.edu-grid{grid-template-columns:1fr;gap:10px}
+.edu-box{padding:11px 12px}
+.edu-box ul{font-size:13.5px;padding-left:17px}
 #foot{position:static}
 .single{flex-wrap:wrap}
 }
@@ -247,9 +269,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.-->
 <ul id="slots"></ul>
 <div id="bar" hidden><div><i></i></div><small id="barText"></small></div>
 <div id="msg" class="msg" role="status" aria-live="polite"></div>
+<div class="edu-guide">
+<b>K-에듀파인에서 PDF 뽑는 방법</b>
+<div class="edu-grid">
+<div class="edu-box">
+<h3>징수부 PDF</h3>
+<p class="edu-path">학교회계 &gt; 수입관리 &gt; 수입현황 &gt; 징수및수납현황 &gt; 징수부</p>
+<ul>
+<li>회계구분 <b>학교회계</b> · 조회구분 <b>원가통계비목별</b> <em>(세입목별 아님)</em></li>
+<li>기간 <b>학년도 전체 기간</b><em>(최종 정산 시 3월 출납폐쇄기 포함)</em> · <b>월/분기별 조회</b> 체크 안 함</li>
+</ul>
+</div>
+<div class="edu-box">
+<h3>통합지출부 PDF</h3>
+<p class="edu-path">지출관리 &gt; 지출장부 &gt; 통합지출부 &gt; 통합지출부간지 <em>(통합지출부조회 아님)</em></p>
+<ul>
+<li>기간구분 <b>기간별</b> → <b>학년도 전체 기간</b> 설정 → <b>통합지출부</b> 버튼으로 PDF 저장</li>
+<li>사업구분 <b>세부사업 권장</b> <em>(정책사업으로 뽑아도 읽을 수 있으며, 3단계에서 구간별 대상을 한 번씩 확인합니다)</em></li>
+</ul>
+</div>
+</div>
+</div>
 <p class="privacy"><b>자료는 이 컴퓨터의 브라우저 안에서만 처리합니다.</b> 인터넷으로 보내지 않고, 창을 닫으면 남지 않습니다. 원본 파일도 바꾸지 않습니다.</p>
 <details class="how"><summary>사용 방법</summary><ol>
-<li>에듀파인에서 <b>징수부</b>와 <b>통합지출부(세부사업별)</b>를 조회해 PDF로 저장합니다. 학년도 전체 기간으로 조회하세요.</li>
+<li>K-에듀파인에서 <b>징수부</b>와 <b>통합지출부</b>를 PDF로 저장합니다.
+<ul>
+<li><b>징수부</b>: 학교회계 &gt; 수입관리 &gt; 수입현황 &gt; 징수및수납현황 &gt; 징수부에서 회계구분 <b>학교회계</b>, 조회구분 <b>원가통계비목별</b>(세입목별 아님), 기간은 <b>학년도 전체 기간</b>(최종 정산 시 3월 출납폐쇄기 포함, <b>월/분기별 조회</b> 체크 안 함)으로 저장합니다.</li>
+<li><b>통합지출부</b>: 지출관리 &gt; 지출장부 &gt; 통합지출부 &gt; <b>통합지출부간지</b>(통합지출부조회 아님)에서 기간구분 <b>기간별</b>, 기간은 <b>학년도 전체 기간</b>, 사업구분은 <b>세부사업 권장</b>(정책사업도 가능)으로 설정한 뒤 <b>통합지출부</b> 버튼으로 저장합니다.</li>
+</ul>
+</li>
 <li>가정산서 엑셀과 PDF 두 개를 위 상자에 함께 끌어 놓습니다. 어떤 파일인지는 자동으로 알아냅니다.</li>
 <li>학년도와 검산 결과를 봅니다.</li>
 <li>확실한 항목은 자동으로 들어갑니다. 애매한 항목만 "넣기"나 "넣지 않기"를 골라 주세요.</li>
@@ -400,7 +448,7 @@ async function readPdf(doc,kind,onPage){
   if(Math.abs(v[2]-v[0]-D.w)>8||Math.abs(v[3]-v[1]-D.h)>8)throw new UserError(`${D.name} ${p}쪽의 종이 크기나 방향이 다릅니다. 에듀파인 기본 양식으로 다시 저장해 주세요.`);
   const cell=w=>{const m=w.x+w.w/2,c=D.cols.find(c=>m>=c[1]&&m<c[2]);return c&&c[0]};
   const top=W.filter(w=>w.y>D.head[1]&&w.y<D.body[0]);
-  for(const k in D.labels)if(!nz(top.filter(w=>cell(w)===k).map(w=>w.s).join('')).includes(D.labels[k]))throw new UserError(`${D.name} ${p}쪽에서 "${D.labels[k]}" 칸을 찾지 못했습니다. PDF 양식이 바뀐 것 같아 읽지 않았습니다.`);
+  for(const k in D.labels)if(!nz(top.filter(w=>cell(w)===k).map(w=>w.s).join('')).includes(D.labels[k]))throw new UserError(`${D.name} ${p}쪽에서 "${D.labels[k]}" 칸을 찾지 못했습니다. ${kind==='e'?'K-에듀파인 "통합지출부간지" 메뉴에서 "통합지출부" 버튼으로 저장한 파일인지 확인해 주세요.':'표지 없이 K-에듀파인 기본 양식으로 저장한 파일인지 확인해 주세요.'}`);
   if(p===1){
    const t=nz(W.filter(w=>w.y<D.head[0]+3).sort((a,b)=>Math.abs(a.y-b.y)>3?a.y-b.y:a.x-b.x).map(w=>w.s).join(''));
    const ds=[...t.matchAll(/(20\d\d)[.년](\d\d)[.월](\d\d)/g)].map(m=>`${m[1]}-${m[2]}-${m[3]}`).sort();
@@ -411,6 +459,7 @@ async function readPdf(doc,kind,onPage){
   const foot=/(\d+)\/(\d+)/.exec(W.filter(w=>w.y>=D.body[1]).map(w=>w.s).join(' '));
   if(foot){if(+foot[1]!==lastNo+1&&lastNo)info.errors.push(`${lastNo}쪽 다음이 ${foot[1]}쪽입니다`);lastNo=+foot[1];info.total=+foot[2]}
   const head=nz(W.filter(w=>w.y>D.head[0]&&w.y<D.head[1]+4).sort((a,b)=>Math.abs(a.y-b.y)>3?a.y-b.y:a.x-b.x).map(w=>w.s).join(''));
+  if(kind==='r'&&head&&!/원가통계비목\)/.test(head))info.noCostCode=true;
   const B=W.filter(w=>w.y>D.body[0]&&w.y<D.body[1]),A=B.filter(w=>cell(w)===D.last&&isNum(w.s)).map(w=>({y:w.y,c:{}}));
   if(B.length&&!A.length)info.errors.push(`${p}쪽의 금액 줄을 읽지 못했습니다`);
   for(const w of B){const k=cell(w);if(!k||!A.length)continue;let a=A[0];for(const q of A)if(Math.abs(q.y-w.y)<Math.abs(a.y-w.y))a=q;(a.c[k]??=[]).push(w)}
@@ -601,6 +650,7 @@ function ruleR(h,title){
  if(/^순세계잉여금/.test(목))return guess('순세계잉여금',[RC.순세계,RC.순세계초과],'세입결산액의 2%를 넘는 금액이 있는지 PDF로는 알 수 없습니다. 있으면 "넣지 않기"를 고르고 4단계에서 나눠 입력하세요.');
  if(/^정산대상재원사용잔액/.test(목))return{label:'정산대상재원사용잔액',level:'ask',opts:[RC.이월인건비,RC.이월운영비,RC.이월기타],pick:null,why:'인건비·운영비·기타 중 무엇이 남은 돈인지 PDF에 없습니다. 섞여 있으면 "넣지 않기"를 고르고 4단계에서 나눠 입력하세요.'};
  if(/^이월금|이월사업비/.test(목))return guess(원,[RC.이월사업],'이월금을 이월사업비로 봄');
+ if(!원&&!목)return{label:'원가통계비목을 읽지 못한 과목',level:'none',opts:[],pick:null,why:'징수부를 "원가통계비목별"로 조회했는지 확인해 주세요 ("세입목별"은 읽지 못합니다)'};
  return{label:원||목||'이름을 읽지 못한 과목',level:'none',opts:[],pick:null,why:'처음 보는 과목이라 넣을 칸을 정하지 못함'};
 }
 function ruleE(h,row,X){
@@ -872,7 +922,7 @@ async function verifyXlsx(origBuf,newBuf,writes){
 'use strict';
 /* ===== 화면 ===== */
 const $=s=>document.querySelector(s);
-const KIND={x:{name:'가정산서 엑셀',ext:'.xlsx'},r:{name:'징수부 PDF',ext:'.pdf'},e:{name:'통합지출부 PDF',ext:'.pdf'}};
+const KIND={x:{name:'가정산서 엑셀',ext:'.xlsx',tip:'서식 원본(.xlsx) · 수식 칸은 바꾸지 않습니다'},r:{name:'징수부 PDF',ext:'.pdf',tip:'원가통계비목별 · 학년도 전체 기간 (월/분기별 체크 해제)'},e:{name:'통합지출부 PDF',ext:'.pdf',tip:'통합지출부간지 메뉴 · 기간별 · 학년도 전체 기간'}};
 let F={},A=null,busy=false;
 const newSt=()=>({choice:{},dec:{},manual:{},single:{},conflict:{},skipCell:{},ack:false,ackDup:false,badInput:new Set()});
 let st=newSt();
@@ -881,7 +931,7 @@ const badge=l=>`<span class="badge ${LV[l][1]}">${LV[l][0]}</span>`;
 const say=(m,c='')=>{const e=$('#msg');e.className='msg '+c;e.innerHTML=m};
 
 function slots(){
- $('#slots').innerHTML=Object.keys(KIND).map(k=>{const f=F[k];return `<li class="${f?'on':''}"><span class="mark" aria-hidden="true">${f?'✓':'·'}</span><span><b>${KIND[k].name}</b><small>${f?esc(f.name):'아직 없음'}</small></span></li>`}).join('');
+ $('#slots').innerHTML=Object.keys(KIND).map(k=>{const f=F[k];return `<li class="${f?'on':''}"><span class="mark" aria-hidden="true">${f?'✓':'·'}</span><span class="slot-body"><span class="slot-top"><b>${KIND[k].name}</b><small class="slot-st">${f?esc(f.name):'아직 없음'}</small></span><small class="slot-tip">${KIND[k].tip}</small></span></li>`}).join('');
 }
 /* 끌어 놓기와 파일 선택이 모두 이 함수로 들어온다 */
 async function addFiles(list){
@@ -929,6 +979,8 @@ function renderCheck(){
  const diff=['r','e'].filter(k=>fy(k)!==X.fy);
  if(diff.length)h.push(`<div class="note warn"><b>학년도가 다릅니다</b><p>엑셀은 <b>${X.fy}학년도</b>, ${diff.map(k=>`${PDFS[k].name}는 <b>${fy(k)}학년도</b>`).join(', ')}입니다. ${diff.map(k=>`${PDFS[k].name} ${fy(k)}년 3월 금액은 엑셀 ${X.fy}년 3월 줄`).join(', ')}처럼 같은 달에 맞춰 넣습니다. 연습용이 아니라면 같은 학년도 파일인지 꼭 확인하세요.</p></div>`);
  if(fy('r')!==fy('e'))h.push(`<div class="note bad"><b>두 PDF의 학년도가 서로 다릅니다</b><p>징수부 ${fy('r')}학년도, 통합지출부 ${fy('e')}학년도입니다. 같은 학년도 파일로 다시 올려 주세요.</p></div>`);
+ const rItems=A.items.filter(i=>i.kind==='r');
+ if(P.r.info.noCostCode||(rItems.length&&rItems.every(i=>i.level==='none')))h.push('<div class="note bad"><b>징수부 과목(원가통계비목)을 읽지 못했습니다</b><p>K-에듀파인 <b>징수부</b>에서 조회구분을 <b>원가통계비목별</b>로 선택해 다시 저장해 주세요. <b>세입목별</b>로 저장한 파일은 과목 이름이 달라 읽지 못합니다.</p></div>');
  if(P.e.info.partial)h.push('<div class="note warn"><b>통합지출부에 세부사업 이름이 빠져 있습니다</b><p>정책사업별 지출은 읽을 수 있지만 인적자원 운용 안의 교원·사무직원·기간제·교직원복지 구분은 확인이 필요합니다. 3단계 맨 위에서 쪽 구간별 대상을 한 번씩만 확인하면 확실한 비목이 한꺼번에 반영됩니다. 구분이 어려우면 에듀파인에서 단위사업과 세부사업이 표시된 통합지출부를 다시 출력해 주세요.</p></div>');
  if(X.monthFixes.length)h.push(`<div class="note warn"><b>엑셀의 월 표기 오타를 보정해 인식했습니다 (서식 확인 권장)</b><ul>${X.monthFixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
  if(X.staleSheets.length)h.push(`<div class="note warn"><b>일부 시트의 월 연도가 이전 학년도로 남아 있습니다</b><ul>${X.staleSheets.map(s=>`<li>${esc(s.name)} 시트의 월 연도가 ${s.fy}년(${s.fy}학년도)으로 남아 있어 ${X.fy}학년도 금액이 연결되지 않습니다. 해당 시트를 쓰려면 엑셀에서 월 연도를 고쳐 주세요.</li>`).join('')}</ul></div>`);
@@ -936,7 +988,10 @@ function renderCheck(){
  h.push('<div class="cards">'+['r','e'].map(k=>{const a=P[k].audit,i=P[k].info,D=PDFS[k];
   return `<div class="card ${a.ok?'ok':'ng'}"><h3>${D.name} 검산 <span>${a.ok?'맞음':'맞지 않음'}</span></h3><p class="big">${won(a.total[D.sum])}원</p><p>${D.labels[D.sum]} 합계 · 금액 ${won(a.lines)}줄 · ${i.pages}쪽</p><p>PDF에 찍힌 합계 ${won(a.checks)}개와 비교해 ${a.ok?'모두 맞습니다.':`<b>${a.bad.length}개가 다릅니다.</b>`}</p><p class="dim">조회 기간 ${i.from?esc(i.from+' ~ '+i.to):'확인 못 함'}</p></div>`}).join('')+'</div>');
  const ng=['r','e'].filter(k=>!P[k].audit.ok);
- if(ng.length)h.push(`<div class="note bad huge"><b>검산이 맞지 않습니다. 이대로 쓰면 금액이 틀릴 수 있습니다.</b><ul>${ng.flatMap(k=>[...P[k].info.errors.slice(0,8).map(e=>`<li>${PDFS[k].name}: ${esc(e)}</li>`),...P[k].audit.bad.slice(0,12).map(b=>`<li>${PDFS[k].name} ${b.page}쪽 ${esc(b.name)} ${esc(b.label)} ${esc(b.col)}: 더한 값 ${won(b.mine)}원${b.pdf==null?'':`, PDF ${won(b.pdf)}원, 차이 ${won(b.mine-b.pdf)}원`}</li>`)]).join('')}</ul><label class="ck"><input type="checkbox" id="ack" ${st.ack?'checked':''}> 차이를 확인했고, 그래도 계속하겠습니다</label></div>`);
+ if(ng.length){
+  const periodHint=ng.some(k=>P[k].audit.bad.some(b=>b.label==='기간후누계'||b.label==='누계'||b.label==='기간계')||P[k].info.errors.some(e=>e.includes('알 수 없는 줄')))?'<p>중간 기간만 조회했거나 <b>월/분기별</b>로 뽑은 파일이면 합계(기간계·기간후누계·누계)가 맞지 않을 수 있습니다. <b>학년도 전체 기간</b>(징수부는 <b>월/분기별 조회</b> 체크 안 함, 통합지출부는 <b>기간별</b>)으로 다시 저장했는지 확인해 주세요.</p>':'';
+  h.push(`<div class="note bad huge"><b>검산이 맞지 않습니다. 이대로 쓰면 금액이 틀릴 수 있습니다.</b>${periodHint}<ul>${ng.flatMap(k=>[...P[k].info.errors.slice(0,8).map(e=>`<li>${PDFS[k].name}: ${esc(e)}</li>`),...P[k].audit.bad.slice(0,12).map(b=>`<li>${PDFS[k].name} ${b.page}쪽 ${esc(b.name)} ${esc(b.label)} ${esc(b.col)}: 더한 값 ${won(b.mine)}원${b.pdf==null?'':`, PDF ${won(b.pdf)}원, 차이 ${won(b.mine-b.pdf)}원`}</li>`)]).join('')}</ul><label class="ck"><input type="checkbox" id="ack" ${st.ack?'checked':''}> 차이를 확인했고, 그래도 계속하겠습니다</label></div>`);
+ }
  const bm=blankMonths(X,P);if(bm.length)h.push(`<div class="note"><b>채우지 않는 달</b><ul>${bm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
  $('#check').innerHTML=h.join('');
 }
