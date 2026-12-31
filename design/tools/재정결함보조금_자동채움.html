@@ -66,7 +66,8 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}th,td{
 .cmp{width:auto}
 .singles{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.single{display:flex;justify-content:space-between;gap:12px;align-items:center}.single input{width:150px;text-align:right;flex:none}.single em{font-style:normal;color:var(--red);font-size:14px}
 .left #left{margin:0;font-size:18px}.left #left span{color:var(--dim);font-size:15px}
-.need{border:1px solid #e0b660;border-left:6px solid #d39b41;background:#fffaf0;border-radius:10px;padding:14px 16px;margin:10px 0}.need.yes{border-color:#8cc7ad;border-left-color:#1c6b4c;background:#f5fbf8}.need.no{border-color:#c3cdd7;border-left-color:#7c8c9c;background:#f4f6f8}
+.need{border:1px solid #e0b660;border-left:6px solid #d39b41;background:#fffaf0;border-radius:10px;padding:14px 16px;margin:10px 0}.need.sec{border-color:#7ba6d6;border-left-color:var(--navy);background:#f4f8fc}.need.yes{border-color:#8cc7ad;border-left-color:#1c6b4c;background:#f5fbf8}.need.no{border-color:#c3cdd7;border-left-color:#7c8c9c;background:#f4f6f8}.need.dimmed{opacity:.55}
+.dup-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .nt{display:flex;justify-content:space-between;gap:12px}.need p,.need ul{margin:4px 0;font-size:15px}.need ul{padding-left:20px;color:var(--dim)}.need .fac{max-height:280px;background:#fff;margin-top:8px}.need .ask1{color:var(--red);font-weight:700}.ask1:empty{display:none}
 .nb{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:10px}.to{flex:1;min-width:0;font-size:15px}.to>span:first-child{display:block;font-size:13px;color:var(--dim)}.to select{width:min(420px,100%)}
 .yn{display:flex;flex:none;gap:8px}.yn button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 16px;border:1px solid var(--navy);border-radius:8px;background:#fff;color:var(--navy);cursor:pointer}.yn button:hover{background:#eaf1f7}.yn [data-dec=in][aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}.yn [data-dec=out][aria-pressed=true]{background:#4d5f70;border-color:#4d5f70;color:#fff}.yn [aria-pressed=true]::before{content:"✓ "}
@@ -492,17 +493,32 @@ async function openXlsx(buf){
  const c={};for(const k in S)for(const ym in S[k].months||{}){const y=fyOf(ym);c[y]=(c[y]||0)+1}
  X.fy=+(Object.entries(c).sort((a,b)=>b[1]-a[1])[0]||[0])[0]||null;
  if(!X.fy)throw new UserError('엑셀에서 "2025. 3월"처럼 적힌 월 이름을 찾지 못했습니다. 서식이 바뀐 것 같아 읽지 않았습니다.');
+ X.monthFixes=Object.values(S).flatMap(s=>s.monthFixes||[]);
+ X.staleSheets=Object.values(S).filter(s=>s.months&&s.fy&&s.fy!==X.fy);
  return X;
 }
 /* 월별 시트: "월 별"/"분기별" 제목 칸을 기준으로 월(행)과 열 제목을 찾는다 */
 function layout(sh){
- let hr=0,mc='';sh.months={};sh.paths={};sh.dup=new Set();
+ let hr=0,mc='';sh.months={};sh.paths={};sh.dup=new Set();sh.monthFixes=[];sh.fy=null;
  for(const k in sh.cells){const t=nz(sh.cells[k].v);if(t==='월별'||t==='분기별'){const[c,r]=split(k);if(!hr||r<hr){hr=r;mc=c}}}
  if(!hr)return;
- let first=Infinity,max=0;
- for(const k in sh.cells){const[c,r]=split(k);max=Math.max(max,c2n(c));if(c!==mc||r<=hr||sh.cells[k].merged)continue;
-  const m=/^(20\d\d)[.\-년]?(\d{1,2})월/.exec(nz(sh.cells[k].v));if(!m||+m[2]<1||+m[2]>12)continue;
-  const ym=m[1]+'-'+m[2].padStart(2,'0');if(sh.months[ym])sh.dup.add(ym);sh.months[ym]=r;first=Math.min(first,r)}
+ let first=Infinity,max=0;const mrows=[];
+ for(const k in sh.cells){const[c,r]=split(k);max=Math.max(max,c2n(c));if(c===mc&&r>hr&&!sh.cells[k].merged)mrows.push([r,k])}
+ mrows.sort((a,b)=>a[0]-b[0]);
+ let prevYm=null;
+ for(const[r,k]of mrows){
+  const raw=String(sh.cells[k].v??'').trim(),t=nz(raw),m=/^(20\d\d)([^\d월]{0,3})(\d{1,2})월/.exec(t);if(!m)continue;
+  let y=+m[1],sep=m[2],mo=+m[3],fixed=false;
+  if(mo>=1&&mo<=12){if(sep&&!/^[.\-년]$/.test(sep))fixed=true}
+  else if(mo===13&&prevYm===`${y}-12`){y+=1;mo=1;fixed=true}
+  else if(mo===14&&(prevYm===`${y+1}-01`||prevYm===`${y}-12`)){y+=1;mo=2;fixed=true}
+  else continue;
+  const ym=`${y}-${String(mo).padStart(2,'0')}`;
+  if(fixed)sh.monthFixes.push(`${sh.name} ${k} ("${raw.replace(/\s+/g,' ')}") → ${ymText(ym)}`);
+  if(sh.months[ym])sh.dup.add(ym);sh.months[ym]=r;prevYm=ym;first=Math.min(first,r);
+ }
+ const fc={};for(const ym in sh.months){const y=fyOf(ym);fc[y]=(fc[y]||0)+1}
+ sh.fy=+(Object.entries(fc).sort((a,b)=>b[1]-a[1])[0]||[0])[0]||null;
  for(let c=c2n(mc)+1;c<=max;c++){const p=[];for(let r=hr;r<first;r++){const t=nz(sh.cells[n2c(c)+r]?.v);if(t&&p[p.length-1]!==t)p.push(t)}if(p.length)sh.paths[n2c(c)]=p.join('>')}
 }
 /* 제목이 맞고 수식 열이 아닌 열 하나를 찾는다 */
@@ -587,18 +603,22 @@ function ruleR(h,title){
  if(/^이월금|이월사업비/.test(목))return guess(원,[RC.이월사업],'이월금을 이월사업비로 봄');
  return{label:원||목||'이름을 읽지 못한 과목',level:'none',opts:[],pick:null,why:'처음 보는 과목이라 넣을 칸을 정하지 못함'};
 }
-function ruleE(h,row){
+function ruleE(h,row,X){
  const item=nz(row.item),cost=nz(row.cost),{정책,단위,세부}=h;
  if(/^인적자원/.test(정책)){
-  if(/대체인건비/.test(세부))return{label:`${세부} · ${cost||item}`,level:'manual',grp:'sub',opts:[],pick:null,why:'기간제 인건비가 한 금액으로만 있어 세부 칸을 나눌 수 없음'};
+  if(/대체인건비/.test(세부)){
+   if(/^기타수당/.test(cost)&&X?.S?.C&&findCol(X.S.C,/^교원연구비$/).col)return{label:`${세부} · ${cost}`,level:'guess',grp:'sub',opts:[t('C',/^교원연구비$/)],pick:0,why:'PDF에는 "기타수당"이라고만 나와 정원내계약제 교원연구비로 짐작했습니다. 정원외가 섞여 있지 않은지 확인해 주세요.'};
+   return{label:`${세부} · ${cost||item}`,level:'manual',grp:'sub',opts:[],pick:null,why:'기간제 인건비가 한 금액으로만 있어 세부 칸을 나눌 수 없음'};
+  }
   const sh=/교원보수/.test(세부)?'T':/직원보수/.test(세부)?'O':null;
   if(sh){
-   const who=sh==='T'?'교원':'사무직원',lb=`${who} ${cost||item}`;
+   const who=sh==='T'?'교원':'사무직원',lb=`${who} ${cost||item}`,etc=t(sh,/^기타수당/),hasImp=sh==='T'&&!!(X?.S?.T&&findCol(X.S.T,/^중요직무급$/).col);
    if(/법정부담/.test(item+cost))return{label:lb,level:'manual',grp:'ins'+sh,opts:[],pick:null,why:'연금·재해보상·건강보험이 한 금액으로만 있음'};
    if(/^정근수당$/.test(cost))return{label:lb,level:'manual',grp:'long'+sh,opts:[],pick:null,why:'정근수당과 정근수당가산금이 한 금액으로만 있음'};
    if(/^시간외/.test(cost)){const over=/초과/.test(item),a=t(sh,/시간외근무수당>정액분/),b=t(sh,/시간외근무수당>초과분/);return{label:`${lb} (세부항목 ${item})`,level:'guess',opts:over?[b,a]:[a,b],pick:0,why:`PDF에는 정액분·초과분이라는 이름이 없습니다. 세부항목이 "${item}"이라 ${over?'초과분':'정액분'}으로 봤습니다.`}}
+   if(hasImp&&/중요직무급/.test(cost))return{label:lb,level:'sure',opts:[t('T',/^중요직무급$/)],pick:0,why:'PDF 비목 이름과 엑셀 제목이 같음'};
+   if(hasImp&&/^장려수당/.test(cost))return{label:lb,level:'guess',opts:[t('T',/^중요직무급$/),etc],pick:0,why:'PDF에는 "장려수당"으로 적혀 있으나 중요직무급 칸이 있어 중요직무급으로 짐작했습니다. 급여대장에서 확인해 주세요.'};
    const m=PAY[sh].find(m=>m[0].test(cost));if(m)return{label:lb,level:m[2]||'sure',opts:[t(sh,m[1])],pick:0,why:m[2]?'이름이 비슷함':'PDF 비목 이름과 엑셀 제목이 같음'};
-   const etc=t(sh,/^기타수당/);
    if(sh==='T'&&/^기타수당/.test(cost))return{label:lb,level:'guess',opts:[t('T',/^교원연구비$/),etc],pick:0,why:'PDF에는 "기타수당"이라고만 나와 교원연구비로 짐작했습니다. 급여대장에서 확인해 주세요.'};
    if(/수당|보조비/.test(cost))return{label:lb,level:'guess',opts:[etc],pick:0,why:'엑셀에 같은 이름의 칸이 없어 기타수당으로 봤습니다. 넣으면 엑셀 비고에 수당 이름을 적어 주세요.'};
    return{label:lb,level:'none',opts:[],pick:null,why:'처음 보는 비목이라 넣을 칸을 정하지 못함'};
@@ -615,15 +635,16 @@ function ruleE(h,row){
 const headR=h=>{const m=/장\)(.*?)관\)(.*?)항\)(.*?)목\)(.*?)원가통계비목\)(.*?)(?:\(단위|$)/.exec(h)||[];return{항:m[3]||'',목:m[4]||'',원:m[5]||''}};
 const headE=h=>{const m=/정책사업:([^:]*?)(?:단위사업:(.*?))?(?:세부사업:(.*))?$/.exec(h)||[];return{정책:m[1]||'',단위:m[2]||'',세부:m[3]||''}};
 /* 장부 줄을 항목별·월별로 묶는다. ym은 엑셀 서식의 월로 맞춘 값 */
-// 세부사업이 생략된 출력물은 전기계부터 다음 전기계 전까지 따로 확인한다.
+// 세부사업이 생략된 출력물은 전기계부터 다음 전기계 전까지 구간(묶음) 단위로 확인한다.
+const SEC_META={교원보수:{name:'교원보수',sheet:'T'},직원보수:{name:'사무직원보수',sheet:'O'},대체인건비:{name:'교직원대체인건비',sheet:'C'},교직원복지:{name:'교직원복지',sheet:'E'}};
 function sectionRules(rows){
  const groups=new Map();
  for(const r of rows){
   const h=headE(r.head);
   if(h.세부||!/^인적자원/.test(h.정책))continue;
-  if(!groups.has(r.section))groups.set(r.section,{first:r.page,terms:new Set()});
+  if(!groups.has(r.section))groups.set(r.section,{id:'SEC:'+r.section,section:r.section,first:r.page,terms:new Set(),costs:new Set()});
   const g=groups.get(r.section);g.last=r.page;
-  if(r.date&&r.pay)g.terms.add(nz(r.item)+' '+nz(r.cost));
+  if(r.date&&r.pay){g.terms.add(nz(r.item)+' '+nz(r.cost));if(r.cost)g.costs.add(r.cost.trim());else if(r.item)g.costs.add(r.item.trim())}
  }
  for(const g of groups.values()){
   const s=[...g.terms].join('|');
@@ -633,42 +654,58 @@ function sectionRules(rows){
  }
  return groups;
 }
-function partialRule(h,r,g){
- if(!g)return ruleE(h,r);
- if(/(기간제|계약제).*성과상여금/.test(nz(r.item)))return ruleE(h,r);
+function partialRule(h,r,g,X){
+ if(!g)return ruleE(h,r,X);
+ if(/(기간제|계약제).*성과상여금/.test(nz(r.item)))return ruleE(h,r,X);
  const prefix=g.range+' · ';
  if(!g.hint)return{label:prefix+(nz(r.cost)||nz(r.item)||'인적자원 운용'),level:'none',opts:[],pick:null,why:'세부사업이 없어 대상을 구분할 수 없습니다. 세부사업이 표시된 장부가 필요합니다.'};
- const a=ruleE({...h,세부:g.hint},r);
- a.label=prefix+a.label;
- const why='세부사업이 없어 같은 묶음의 비목을 보고 '+g.hint+'로 추정했습니다. ';
- if(a.opts.length){a.level='ask';a.why=why+'해당 쪽의 대상과 넣을 칸을 확인하세요. '+(g.hint==='교직원복지'?'':a.why)}
- else a.why=why+a.why;
+ const a=ruleE({...h,세부:g.hint},r,X);
+ a.label=prefix+a.label;a.secId=g.id;a.secRange=g.range;
+ if(g.hint==='교직원복지'&&a.opts.length&&a.opts[0]===EC.복지){a.level='sure';a.why='3단계에서 구간 대상을 교직원복지로 확인하면 자동으로 반영됩니다.'}
  return a;
 }
 function buildItems(P,X){
  const sections=P.e.info.partial?sectionRules(P.e.rows):new Map();
- const M=new Map();
+ const M=new Map(),hasCPerf=!!(X?.S?.C&&findCol(X.S.C,/^성과상여금/).col);
+ const add=(kind,R,r,v,info)=>{
+  const id=[kind,R.label,R.sub?nz(R.sub):'',R.level,R.noFlow?'nf':'',R.opts.map(o=>o.sheet+o.re).join()].join('|');
+  let it=M.get(id);if(!it)M.set(id,it={...R,id,kind,total:0,months:{},early:0,notes:new Set()});
+  it.total+=v;if(R.names)it.notes.add(r.title.replace(/^\s*M\d+-\d+\s*\(증제\s*\d+\s*호\)\s*/,''));
+  const ym=r.date.slice(0,7),f=fyOf(ym);let k;
+  if(f<info.fy)k='early';                                   // 회계연도 시작 전 일자
+  else{let[y,m]=ym.split('-').map(Number);if(f>info.fy){y=info.fy+1;m=2}  // 출납폐쇄기간은 2월 줄
+   k=`${y+X.fy-info.fy}-${String(m).padStart(2,'0')}`}
+  it.months[k]=(it.months[k]||0)+v;
+ };
  for(const kind of['r','e']){
   const{rows,info}=P[kind],D=PDFS[kind],cache={};
   for(const r of rows){
    if(!r.date)continue;const v=r[D.sum];if(!v)continue;
-   const h=cache[r.head]??=(kind==='r'?headR:headE)(r.head),R=kind==='r'?ruleR(h,r.title||''):partialRule(h,r,sections.get(r.section));
-   const id=[kind,R.label,R.sub?nz(R.sub):'',R.level,R.opts.map(o=>o.sheet+o.re).join()].join('|');
-   let it=M.get(id);if(!it)M.set(id,it={...R,id,kind,total:0,months:{},early:0,notes:new Set()});
-   it.total+=v;if(R.names)it.notes.add(r.title.replace(/^\s*M\d+-\d+\s*\(증제\s*\d+\s*호\)\s*/,''));
-   const ym=r.date.slice(0,7),f=fyOf(ym);let k;
-   if(f<info.fy)k='early';                                   // 회계연도 시작 전 일자
-   else{let[y,m]=ym.split('-').map(Number);if(f>info.fy){y=info.fy+1;m=2}  // 출납폐쇄기간은 2월 줄
-    k=`${y+X.fy-info.fy}-${String(m).padStart(2,'0')}`}
-   it.months[k]=(it.months[k]||0)+v;
+   const h=cache[r.head]??=(kind==='r'?headR:headE)(r.head),R=kind==='r'?ruleR(h,r.title||''):partialRule(h,r,sections.get(r.section),X);
+   add(kind,R,r,v,info);
+   if(kind==='e'&&/^인적자원/.test(h.정책)&&/(기간제|계약제).*성과상여금/.test(nz(r.item))&&hasCPerf){
+    add(kind,{label:'기간제교원 성과상여금 (정원내계약제 시트)',level:'guess',noFlow:true,opts:[t('C',/^성과상여금/)],pick:0,
+     why:'집행현황 계약제교원 성과상여금(J열)에 넣는 금액을 정원내계약제 성과상여금(목적사업비) 칸에도 함께 넣을지 확인합니다. 정원외 계약제 교원 몫이 섞여 있으면 "넣지 않기"를 고르고 4단계에서 정원내 금액만 입력하세요.'},r,v,info);
+   }
   }
  }
- return[...M.values()];
+ const items=[...M.values()],secGroups=[];
+ for(const g of sections.values()){
+  if(!g.hint)continue;
+  const sub=items.filter(it=>it.secId===g.id);if(!sub.length)continue;
+  secGroups.push({id:g.id,section:g.section,range:g.range,hint:g.hint,meta:SEC_META[g.hint],
+   total:sub.reduce((a,x)=>a+x.total,0),
+   sureCount:sub.filter(x=>x.level==='sure').length,
+   guessCount:sub.filter(x=>x.level==='guess'||x.level==='ask').length,
+   manualCount:sub.filter(x=>x.level==='manual').length,
+   sample:[...g.costs].slice(0,5)});
+ }
+ return{items,secGroups};
 }
 
 /* ===== 5. 직접 입력할 칸 ===== */
 const GROUPS=[
- {id:'sub',title:'기간제·행정대체인력 인건비',note:'급여대장을 보고 입력하세요. PDF의 "교직원대체인건비" 월별 합계와 맞는지 바로 보여 드립니다. ③의 성과상여금과 ⑤의 근무일·결근일은 이 비교에서 뺍니다.',
+ {id:'sub',title:'기간제·행정대체인력 인건비',note:'급여대장을 보고 입력하세요. PDF의 "교직원대체인건비" 월별 합계와 맞는지 바로 보여 드립니다. 정원내계약제의 성과상여금과 행정대체인력의 근무일·결근일은 이 비교에서 뺍니다. 3단계에서 자동 넣기를 고른 칸은 회색으로 표시되며 비교 합계에서 자동으로 빠집니다.',
   parts:[{sheet:'C',re:/^(?!비고)/},{sheet:'A',re:/^(?!비고)/},{sheet:'E',re:EC.정원외.re}],skip:/성과상여금\(|근무일|결근일/},
  {id:'insT',title:'교원 법정부담금',note:'(퇴직)연금·재해보상·건강보험으로 나눠 입력하세요.',parts:[{sheet:'T',re:/^법정부담금>/}]},
  {id:'insO',title:'사무직원 법정부담금',note:'(퇴직)연금·재해보상·건강보험으로 나눠 입력하세요.',parts:[{sheet:'O',re:/^법정부담금>/}]},
@@ -681,26 +718,69 @@ const SINGLES=[
 function manualCols(X,g){return g.parts.flatMap(p=>{const sh=X.S[p.sheet];if(!sh)return[];const rows=fyMonths(X.fy).map(m=>sh.months[m]).filter(Boolean);
  return Object.keys(sh.paths).filter(c=>p.re.test(sh.paths[c])&&rows.some(r=>!checkCell(sh,c+r))).sort((a,b)=>c2n(a)-c2n(b)).map(c=>({key:p.sheet+'!'+c,sheet:p.sheet,col:c,title:sh.paths[c],skip:!!(g.skip&&g.skip.test(sh.paths[c]))}))})}
 
+/* 같은 달 인접 열로 금액이 갈라져 이중계산될 수 있는 관련 열 묶음 */
+const SIBLINGS={
+ E:[[EC.정원외.re,EC.성과.re,EC.운영수당.re,EC.복지.re]],
+ T:[[/^기타수당/,/^중요직무급$/,/^교원연구비$/],[/시간외근무수당>정액분/,/시간외근무수당>초과분/]],
+ O:[[/^기타수당/,/^특수직무수당$/,/^대우공무원수당$/],[/시간외근무수당>정액분/,/시간외근무수당>초과분/]],
+ R:[[/목적사업비보조금>시설목적사업비$/,/목적사업비보조금>기타목적사업비$/,/목적사업비보조금>계약제교원성과상여금$/],[/감사지적회수금(\(.\))?$/,/감사지적회수금제외수입$/],[/순세계잉여금\(.*초과하는금액제외/,/순세계잉여금\(.*초과하는금액\)(\(.\))?$/],[/인건비재정결함보조금>인건비$/,/인건비재정결함보조금>교원성과상여금$/,/인건비재정결함보조금>사무직원성과상여금$/]]
+};
+function detectDoubleCounts(X,list){
+ const byKey=new Map(list.map(c=>[c.key,c])),dups=[],seen=new Set();
+ for(const B of list){
+  if(!B.write||B.old!=null||typeof B.value!=='number'||B.value<=0)continue;
+  const groups=SIBLINGS[B.sheet];if(!groups)continue;
+  const sh=X.S[B.sheet],[bCol,bRow]=split(B.ref),bPath=sh.paths[bCol]||'';
+  for(const grp of groups){
+   if(!grp.some(re=>re.test(bPath)))continue;
+   for(const sCol of Object.keys(sh.paths)){
+    if(sCol===bCol||!grp.some(re=>re.test(sh.paths[sCol])))continue;
+    const sRef=sCol+bRow,sKey=B.sheet+'!'+sRef,S=byKey.get(sKey);
+    if(S&&S.conflict&&!S.write&&Number(S.old)>S.value){
+     const id=`split|${sKey}|${B.key}`;if(seen.has(id))continue;seen.add(id);
+     dups.push({id,kind:'split',sheet:B.sheet,sheetName:B.sheetName,ym:B.ym,kept:S,added:B,diff:Number(S.old)-S.value});
+    }else if(!S||(!S.write&&!S.same)){
+     const raw=sh.cells[sRef];
+     if(raw&&raw.n&&Number(raw.v)>0&&!sh.locked.has(sRef)){
+      const id=`exist|${sKey}|${B.key}`;if(seen.has(id))continue;seen.add(id);
+      dups.push({id,kind:'exist',sheet:B.sheet,sheetName:B.sheetName,ym:B.ym,existing:{key:sKey,ref:sRef,title:sh.paths[sCol],old:Number(raw.v)},added:B});
+     }
+    }
+   }
+  }
+ }
+ return dups;
+}
+
 /* ===== 6. 넣을 계획 만들기 =====
-   st: {choice:{항목id:번호|-1|null}, manual:{'시트!칸':숫자}, single:{id:숫자}, conflict:{'시트!칸':'new'}} */
+   st: {choice:{항목id:번호|-1|null}, dec:{id:'in'|'out'}, manual:{'시트!칸':숫자}, single:{id:숫자}, conflict:{'시트!칸':'new'}, skipCell:{'시트!칸':true}} */
 function buildPlan(X,P,items,st){
  const cells=new Map(),out=[],notes=[],flow={r:{in:0,out:0},e:{in:0,out:0}};
  const skip=(label,where,amount,why,kind)=>{out.push({label,where,amount,why,kind});if(kind)flow[kind].out+=amount};
  const put=(sheet,ref,amount,src)=>{const k=sheet+'!'+ref;let c=cells.get(k);if(!c)cells.set(k,c={key:k,sheet,ref,src:[]});c.src.push({...src,amount})};
  for(const it of items){
-  const pick=it.id in st.choice?st.choice[it.id]:it.pick,name=(it.kind==='r'?'징수부 ':'지출부 ')+it.label+(it.sub?` · ${it.sub}`:'');
-  if(it.level==='none'||it.level==='manual'){skip(name,it.level==='manual'?'4단계 직접 입력':'-',it.total,it.why,it.kind);continue}
-  if(pick==null||pick<0){skip(name,'-',it.total,pick==null?'3단계에서 아직 고르지 않음':'"넣지 않기"를 고름',it.kind);continue}
+  const fk=it.noFlow?null:it.kind,name=(it.kind==='r'?'징수부 ':'지출부 ')+it.label+(it.sub?` · ${it.sub}`:'');
+  if(it.secId){
+   const sd=st.dec?.[it.secId];
+   if(sd==='out'){skip(name,'-',it.total,'3단계에서 해당 세부사업 구간을 넣지 않기로 고름',fk);continue}
+   if(sd!=='in'){skip(name,it.level==='manual'?'4단계 직접 입력 (구간 확인 필요)':'-',it.total,it.level==='manual'?it.why:'3단계에서 세부사업 구간을 아직 확인하지 않음',fk);continue}
+  }
+  const pick=it.id in st.choice?st.choice[it.id]:it.pick;
+  if(it.level==='none'||it.level==='manual'){skip(name,it.level==='manual'?'4단계 직접 입력':'-',it.total,it.why,fk);continue}
+  if(pick==null||pick<0){
+   const why=pick==null?'3단계에서 아직 고르지 않음':it.noFlow?'집행현황 J열에만 반영하고 정원내계약제 시트는 넣지 않기로 고름':it.grp?'3단계에서 "넣지 않기"를 고름 (4단계 직접 입력 가능)':'"넣지 않기"를 고름';
+   skip(name,it.grp&&pick<0?'4단계 직접 입력':'-',it.total,why,fk);continue;
+  }
   const o=it.opts[pick],sh=X.S[o.sheet];
-  if(!sh){skip(name,SHEETS[o.sheet][0],it.total,'시트를 찾지 못함',it.kind);continue}
-  const f=findCol(sh,o.re);if(!f.col){skip(name,sh.name,it.total,f.why,it.kind);continue}
+  if(!sh){skip(name,SHEETS[o.sheet][0],it.total,'시트를 찾지 못함',fk);continue}
+  const f=findCol(sh,o.re);if(!f.col){skip(name,sh.name,it.total,f.why,fk);continue}
   for(const ym in it.months){
-   const v=it.months[ym];if(ym==='early'){skip(name,sh.name,v,'회계연도가 시작되기 전 일자의 금액',it.kind);continue}
+   const v=it.months[ym];if(ym==='early'){skip(name,sh.name,v,'회계연도가 시작되기 전 일자의 금액',fk);continue}
    const r=sh.months[ym],w=`${sh.name} · ${cleanTitle(f.title)} · ${ymText(ym)}`;
-   if(!r||sh.dup.has(ym)){skip(name,w,v,r?'같은 달의 줄이 둘 이상임':'해당하는 달의 줄을 찾지 못함',it.kind);continue}
-   const why=checkCell(sh,f.col+r);if(why){skip(name,`${w} (${f.col+r})`,v,why,it.kind);continue}
+   if(!r||sh.dup.has(ym)){skip(name,w,v,r?'같은 달의 줄이 둘 이상임':'해당하는 달의 줄을 찾지 못함',fk);continue}
+   const why=checkCell(sh,f.col+r);if(why){skip(name,`${w} (${f.col+r})`,v,why,fk);continue}
    const lb=it.level==='fac'?`${it.label} (${pick===0?'시설':'기타'})`:it.label;
-   put(o.sheet,f.col+r,v,{kind:it.kind,label:(it.kind==='r'?'징수부 ':'지출부 ')+lb,level:it.level,why:it.why,title:f.title,ym});
+   put(o.sheet,f.col+r,v,{kind:fk,itemId:it.id,grp:it.grp||null,label:(it.kind==='r'?'징수부 ':'지출부 ')+lb,level:it.level,why:it.why,title:f.title,ym});
   }
  }
  // 직접 입력
@@ -719,14 +799,16 @@ function buildPlan(X,P,items,st){
   const sh=X.S[c.sheet],old=sh.cells[c.ref]?.v,has=old!=null&&String(old).trim()!=='';c.sheetName=sh.name;c.path=sh.path;c.title=c.src[0].title;c.ym=c.src[0].ym;
   c.value=c.text??c.src.reduce((a,x)=>a+x.amount,0);c.old=has?old:null;
   c.same=has&&(c.text?nz(old)===c.text:sh.cells[c.ref].n&&Number(old)===c.value);
-  c.conflict=has&&!c.same;c.write=!c.same&&(!c.conflict||st.conflict[c.key]==='new');
+  c.conflict=has&&!c.same;c.skipped=!!st.skipCell?.[c.key];
+  c.write=!c.same&&!c.skipped&&(!c.conflict||st.conflict[c.key]==='new');
   if(!has&&c.value===0&&!c.src.some(x=>x.level==='manual'))c.write=false,c.zero=true;
-  for(const x of c.src)if(x.kind){if(c.write||c.same||c.zero)flow[x.kind].in+=x.amount;else skip(x.label,`${c.sheetName} (${c.ref})`,x.amount,'이미 있는 값을 그대로 두기로 함',x.kind)}
+  for(const x of c.src)if(x.kind){if(c.write||c.same||c.zero)flow[x.kind].in+=x.amount;else skip(x.label,`${c.sheetName} (${c.ref})`,x.amount,c.skipped?'이중계산 방지를 위해 건너뛰기로 고름':'이미 있는 값을 그대로 두기로 함',x.kind)}
   list.push(c);
  }
  const order=Object.keys(SHEETS);list.sort((a,b)=>order.indexOf(a.sheet)-order.indexOf(b.sheet)||c2n(split(a.ref)[0])-c2n(split(b.ref)[0])||split(a.ref)[1]-split(b.ref)[1]);
  for(const k of['r','e']){const D=PDFS[k];flow[k].pdf=P[k].rows.reduce((a,r)=>a+(r.date?r[D.sum]:0),0);flow[k].ok=flow[k].in+flow[k].out===flow[k].pdf}
- return{list,writes:list.filter(c=>c.write),out,notes,flow};
+ const dups=detectDoubleCounts(X,list);
+ return{list,writes:list.filter(c=>c.write),out,notes,flow,dups};
 }
 /* 채우지 않는 달: PDF 조회기간에 없는 달, 앞 학년도 줄 */
 function blankMonths(X,P){
@@ -735,7 +817,7 @@ function blankMonths(X,P){
   const miss=fyMonths(X.fy).filter(q=>{const[a,b]=q.split('-').map(Number);return a*12+b>end});
   if(miss.length){const w=`${to.replace(/-/g,'.')}까지라서 ${miss.map(ymText).join(', ')} 줄은 채우지 않습니다.`;const i=res.findIndex(x=>x.endsWith(w));if(i>=0)res[i]='두 PDF가 '+w;else res.push(`${PDFS[k].name}가 ${w}`)}
   if(d<last)res.push(`${PDFS[k].name}가 ${m}월 ${d}일까지라 ${m}월 금액이 다 들어 있지 않을 수 있습니다.`)}
- const prev=new Map();for(const k in X.S)for(const ym in X.S[k].months||{})if(fyOf(ym)<X.fy)prev.set(ym,[...(prev.get(ym)||[]),X.S[k].name]);
+ const prev=new Map();for(const k in X.S){const sh=X.S[k];if(!sh.months||(sh.fy&&sh.fy!==X.fy))continue;for(const ym in sh.months)if(fyOf(ym)<X.fy)prev.set(ym,[...(prev.get(ym)||[]),sh.name])}
  if(prev.size)res.push(`${[...prev.keys()].sort().map(ymText).join(', ')} 줄은 앞 학년도 금액이라 채우지 않습니다. (${[...new Set([...prev.values()].flat())].join(', ')})`);
  return res;
 }
@@ -792,7 +874,7 @@ async function verifyXlsx(origBuf,newBuf,writes){
 const $=s=>document.querySelector(s);
 const KIND={x:{name:'가정산서 엑셀',ext:'.xlsx'},r:{name:'징수부 PDF',ext:'.pdf'},e:{name:'통합지출부 PDF',ext:'.pdf'}};
 let F={},A=null,busy=false;
-const newSt=()=>({choice:{},dec:{},manual:{},single:{},conflict:{},ack:false,badInput:new Set()});
+const newSt=()=>({choice:{},dec:{},manual:{},single:{},conflict:{},skipCell:{},ack:false,ackDup:false,badInput:new Set()});
 let st=newSt();
 const LV={sure:['확실','b-sure'],guess:['추정','b-guess'],fac:['추정','b-guess'],ask:['직접 고름','b-ask'],manual:['직접 입력','b-man']};
 const badge=l=>`<span class="badge ${LV[l][1]}">${LV[l][0]}</span>`;
@@ -826,7 +908,7 @@ async function addFiles(list){
    }
    if(seen[kind])throw new UserError(`${KIND[kind].name}이 두 개 들어왔습니다. 먼저 읽은 파일만 썼습니다.`);
    seen[kind]=1;F[kind]={name:file.name,data};
-   if(kind==='x'){st.manual={};st.single={};st.conflict={}}else{st.choice={};st.dec={};st.ack=false}
+   if(kind==='x'){st.manual={};st.single={};st.conflict={};st.skipCell={};st.ackDup=false}else{st.choice={};st.dec={};st.ack=false;st.ackDup=false}
    st.badInput=new Set();
   }catch(e){if(!(e instanceof UserError))console.error(e);errs.push(`<b>${esc(file.name)}</b>: ${esc(e instanceof UserError?e.message:'파일을 읽는 중 문제가 생겼습니다. 다시 시도해 주세요.')}`)}
  }
@@ -837,7 +919,7 @@ async function addFiles(list){
  if(!miss.length){start();const n=leftIds().length;if(n)$('#msg').insertAdjacentHTML('beforeend',`<p>확인이 필요한 항목이 ${n}개 있습니다. <button type="button" class="link" data-go="#s3">바로 보기</button></p>`)}else $('#work').hidden=true;
 }
 function start(){
- const X=F.x.data,P={r:F.r.data,e:F.e.data};A={X,P,items:buildItems(P,X)};
+ const X=F.x.data,P={r:F.r.data,e:F.e.data},built=buildItems(P,X);A={X,P,items:built.items,secGroups:built.secGroups};
  $('#work').hidden=false;$('#done').innerHTML='';renderCheck();renderItems();renderManual();update();
 }
 
@@ -847,7 +929,9 @@ function renderCheck(){
  const diff=['r','e'].filter(k=>fy(k)!==X.fy);
  if(diff.length)h.push(`<div class="note warn"><b>학년도가 다릅니다</b><p>엑셀은 <b>${X.fy}학년도</b>, ${diff.map(k=>`${PDFS[k].name}는 <b>${fy(k)}학년도</b>`).join(', ')}입니다. ${diff.map(k=>`${PDFS[k].name} ${fy(k)}년 3월 금액은 엑셀 ${X.fy}년 3월 줄`).join(', ')}처럼 같은 달에 맞춰 넣습니다. 연습용이 아니라면 같은 학년도 파일인지 꼭 확인하세요.</p></div>`);
  if(fy('r')!==fy('e'))h.push(`<div class="note bad"><b>두 PDF의 학년도가 서로 다릅니다</b><p>징수부 ${fy('r')}학년도, 통합지출부 ${fy('e')}학년도입니다. 같은 학년도 파일로 다시 올려 주세요.</p></div>`);
- if(P.e.info.partial)h.push('<div class="note warn"><b>통합지출부에 세부사업 이름이 빠져 있습니다</b><p>정책사업별 지출은 읽을 수 있지만 교원·사무직원 등의 구분은 확인이 필요합니다. 3단계에서 쪽별로 표시한 항목은 대상을 확인한 뒤 넣기 또는 넣지 않기를 선택하세요. 4단계 인건비 비교 금액도 추정치입니다. 구분이 어려우면 에듀파인에서 단위사업과 세부사업이 표시된 통합지출부를 다시 출력해 주세요.</p></div>');
+ if(P.e.info.partial)h.push('<div class="note warn"><b>통합지출부에 세부사업 이름이 빠져 있습니다</b><p>정책사업별 지출은 읽을 수 있지만 인적자원 운용 안의 교원·사무직원·기간제·교직원복지 구분은 확인이 필요합니다. 3단계 맨 위에서 쪽 구간별 대상을 한 번씩만 확인하면 확실한 비목이 한꺼번에 반영됩니다. 구분이 어려우면 에듀파인에서 단위사업과 세부사업이 표시된 통합지출부를 다시 출력해 주세요.</p></div>');
+ if(X.monthFixes.length)h.push(`<div class="note warn"><b>엑셀의 월 표기 오타를 보정해 인식했습니다 (서식 확인 권장)</b><ul>${X.monthFixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+ if(X.staleSheets.length)h.push(`<div class="note warn"><b>일부 시트의 월 연도가 이전 학년도로 남아 있습니다</b><ul>${X.staleSheets.map(s=>`<li>${esc(s.name)} 시트의 월 연도가 ${s.fy}년(${s.fy}학년도)으로 남아 있어 ${X.fy}학년도 금액이 연결되지 않습니다. 해당 시트를 쓰려면 엑셀에서 월 연도를 고쳐 주세요.</li>`).join('')}</ul></div>`);
  for(const m of X.missing)h.push(`<div class="note warn"><b>${esc(m.name)}</b><p>${esc(m.why)}. 이 시트에는 넣지 않습니다.</p></div>`);
  h.push('<div class="cards">'+['r','e'].map(k=>{const a=P[k].audit,i=P[k].info,D=PDFS[k];
   return `<div class="card ${a.ok?'ok':'ng'}"><h3>${D.name} 검산 <span>${a.ok?'맞음':'맞지 않음'}</span></h3><p class="big">${won(a.total[D.sum])}원</p><p>${D.labels[D.sum]} 합계 · 금액 ${won(a.lines)}줄 · ${i.pages}쪽</p><p>PDF에 찍힌 합계 ${won(a.checks)}개와 비교해 ${a.ok?'모두 맞습니다.':`<b>${a.bad.length}개가 다릅니다.</b>`}</p><p class="dim">조회 기간 ${i.from?esc(i.from+' ~ '+i.to):'확인 못 함'}</p></div>`}).join('')+'</div>');
@@ -858,27 +942,47 @@ function renderCheck(){
 }
 
 /* 3단계 */
-const optName=o=>{const sh=A.X.S[o.sheet];if(!sh)return SHEETS[o.sheet][0]+' (시트 없음)';const f=findCol(sh,o.re);if(f.col){const[a,b]=cleanTitle(f.title).split(' > '),n=!b?a:b.startsWith(a)||a.startsWith('사립학교')?b:`${a} > ${b}`;return `${sh.name[0]} ${n}`}return `${sh.name} (칸을 찾지 못함)`};
-const needs=()=>A.items.filter(i=>i.level==='ask'||i.level==='guess'),hasFac=()=>A.items.some(i=>i.level==='fac');
+const shortSheet=(k,sh)=>{const nm=sh?sh.name:SHEETS[k][0],m=/^([①-⑳](?:-[가-힣])?)/.exec(nz(nm)),pfx=m?m[1]:nm;if(k==='G'||k==='R'||k==='E')return pfx+({G:'총괄',R:'수입',E:'집행'}[k]);return `${pfx}(${{T:'교원',C:'정원내계약제',O:'사무직원',A:'행정대체'}[k]||nm})`};
+const optName=o=>{const sh=A.X.S[o.sheet];if(!sh)return shortSheet(o.sheet,null)+' (시트 없음)';const f=findCol(sh,o.re);if(f.col){const[a,b]=cleanTitle(f.title).split(' > '),n=!b?a:b.startsWith(a)||a.startsWith('사립학교')?b:`${a} > ${b}`;return `${shortSheet(o.sheet,sh)} ${n}`}return `${shortSheet(o.sheet,sh)} (칸을 찾지 못함)`};
+const needs=()=>A.items.filter(i=>i.level==='ask'||i.level==='guess'),activeNeeds=()=>needs().filter(i=>!i.secId||st.dec[i.secId]!=='out'),hasFac=()=>A.items.some(i=>i.level==='fac');
 /* 고르기 전에는 null(넣지 않은 상태)로 넘긴다. 확인 없이 들어가는 일을 막는 곳 */
-function decided(){const c={};for(const i of A.items){if(!['ask','guess','fac'].includes(i.level))continue;const d=st.dec[i.level==='fac'?'FAC':i.id];c[i.id]=d==='in'?(i.id in st.choice?st.choice[i.id]:i.pick):d==='out'?-1:null}return c}
-const leftIds=()=>[...needs().map(i=>i.id),...(hasFac()?['FAC']:[])].filter(id=>!st.dec[id]);
-const yn=(id,name)=>`<div class="yn" role="group" aria-label="${esc(name)}"><button type="button" data-dec="in" data-for="${esc(id)}">넣기</button><button type="button" data-dec="out" data-for="${esc(id)}">넣지 않기</button></div>`;
+function decided(){
+ const c={};
+ for(const i of A.items){
+  if(i.secId){
+   const sd=st.dec[i.secId];
+   if(sd==='out'){c[i.id]=-1;continue}
+   if(sd!=='in'){c[i.id]=null;continue}
+   if(i.level==='sure'){c[i.id]=i.pick;continue}
+  }
+  if(!['ask','guess','fac'].includes(i.level))continue;
+  const d=st.dec[i.level==='fac'?'FAC':i.id];
+  c[i.id]=d==='in'?(i.id in st.choice?st.choice[i.id]:i.pick):d==='out'?-1:null;
+ }
+ return c;
+}
+const leftIds=()=>[...A.secGroups.map(g=>g.id),...activeNeeds().map(i=>i.id),...(hasFac()?['FAC']:[])].filter(id=>!st.dec[id]);
+const yn=(id,name,inLbl='넣기',outLbl='넣지 않기')=>`<div class="yn" role="group" aria-label="${esc(name)}"><button type="button" data-dec="in" data-for="${esc(id)}">${inLbl}</button><button type="button" data-dec="out" data-for="${esc(id)}">${outLbl}</button></div>`;
 function renderItems(){
- const g=needs().sort((a,b)=>(b.level==='ask')-(a.level==='ask')),fac=A.items.filter(i=>i.level==='fac').sort((a,b)=>(FAC_HINT.test(b.sub)-FAC_HINT.test(a.sub))||b.total-a.total),sure=A.items.filter(i=>i.level==='sure'),h=[];
+ const secs=A.secGroups,g=needs().sort((a,b)=>(b.level==='ask')-(a.level==='ask')),fac=A.items.filter(i=>i.level==='fac').sort((a,b)=>(FAC_HINT.test(b.sub)-FAC_HINT.test(a.sub))||b.total-a.total),sure=A.items.filter(i=>i.level==='sure'),h=[];
  const where=it=>{const cur=it.id in st.choice?st.choice[it.id]:it.pick;return it.opts.length===1?`<b>${esc(optName(it.opts[0]))}</b>`:`<select data-pick="${esc(it.id)}" aria-label="${esc(it.label)} 넣을 칸">${it.pick==null?`<option value="" ${cur==null?'selected':''}>칸을 골라 주세요</option>`:''}${it.opts.map((o,i)=>`<option value="${i}" ${cur===i?'selected':''}>${esc(optName(o))}</option>`).join('')}</select>`};
- if(g.length||fac.length)h.push(`<div class="hrow left"><p id="left" role="status"></p>${g.some(i=>i.level==='guess')?'<button type="button" class="btn sm" id="allIn">짐작한 항목 모두 넣기</button>':''}</div><p class="dim">PDF만으로는 확실하지 않은 항목입니다. 고르기 전에는 엑셀에 넣지 않습니다.</p>`);
- for(const it of g)h.push(`<div class="need" data-id="${esc(it.id)}"><div class="nt"><b>${it.kind==='r'?'수입':'지출'} · ${esc(it.label)}</b><span class="amt">${won(it.total)}원</span></div><p>${esc(it.why)}</p>${it.notes.size?`<ul>${[...it.notes].map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}<div class="nb"><label class="to"><span>넣을 칸</span>${where(it)}</label>${yn(it.id,it.label)}</div><p class="ask1" role="alert"></p></div>`);
+ if(secs.length||g.length||fac.length)h.push(`<div class="hrow left"><p id="left" role="status"></p>${g.some(i=>i.level==='guess')?'<button type="button" class="btn sm" id="allIn">짐작한 항목 모두 넣기</button>':''}</div><p class="dim">PDF만으로는 확실하지 않은 항목입니다. 고르기 전에는 엑셀에 넣지 않습니다.</p>`);
+ for(const s of secs){
+  const sh=A.X.S[s.meta.sheet],tgt=shortSheet(s.meta.sheet,sh);
+  const parts=[];if(s.sureCount)parts.push(`확실한 비목 ${s.sureCount}개 자동 확정`);if(s.guessCount)parts.push(`추정 비목 ${s.guessCount}개 아래 개별 확인`);if(s.manualCount)parts.push(`4단계 비교 ${s.manualCount}개 연동`);
+  h.push(`<div class="need sec" data-id="${esc(s.id)}"><div class="nt"><b>지출 · 세부사업 구간 확인 (${esc(s.range)} → ${esc(s.meta.name)})</b><span class="amt">${won(s.total)}원</span></div><p>통합지출부에 세부사업 이름이 없어 ${esc(s.range)}의 주요 비목(${esc(s.sample.join(', '))})을 보고 <b>${esc(s.meta.name)}</b>로 묶었습니다. 맞으면 "맞음 (반영)"을 눌러 주세요. (${esc(parts.join(' · '))})</p><div class="nb"><div class="to"><span>연결 시트</span><b>${esc(tgt)}</b></div>${yn(s.id,s.range+' '+s.meta.name,'맞음 (반영)','아님 (제외)')}</div></div>`);
+ }
+ for(const it of g)h.push(`<div class="need" data-id="${esc(it.id)}"${it.secId?` data-sec="${esc(it.secId)}"`:''}><div class="nt"><b>${it.kind==='r'?'수입':'지출'} · ${esc(it.label)}</b><span class="amt">${won(it.total)}원</span></div><p>${esc(it.why)}</p>${it.notes.size?`<ul>${[...it.notes].map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}<div class="nb"><label class="to"><span>넣을 칸</span>${where(it)}</label>${yn(it.id,it.label)}</div><p class="ask1" role="alert"></p></div>`);
  if(fac.length)h.push(`<div class="need" data-id="FAC"><div class="nt"><b>수입 · 목적사업비 중 시설 사업 구분</b><span class="amt">${won(fac.reduce((a,i)=>a+i.total,0))}원</span></div><p>어떤 사업이 시설 목적사업비인지 PDF에 적혀 있지 않습니다. 교육환경개선사업만 시설로 골라 두었습니다. 시설 사업이 더 있으면 체크해 주세요.</p><div class="fac" tabindex="0" role="group" aria-label="목적사업비 사업 목록">${fac.map(it=>{const cur=it.id in st.choice?st.choice[it.id]:it.pick;return `<label><input type="checkbox" data-fac="${esc(it.id)}" ${cur===0?'checked':''}><span>${esc(it.sub)}</span><span class="amt">${won(it.total)}원</span></label>`}).join('')}</div><div class="nb"><div class="to"><span>넣을 칸</span><div><b>${esc(optName(RC.시설))}</b> <span id="facSum"></span><br><b>${esc(optName(RC.기타목적))}</b> <span id="facRest"></span></div></div>${yn('FAC','시설 사업 구분')}</div></div>`);
- if(!g.length&&!fac.length)h.push('<p>확인할 항목이 없습니다.</p>');
+ if(!secs.length&&!g.length&&!fac.length)h.push('<p>확인할 항목이 없습니다.</p>');
  const sum=k=>won(sure.filter(i=>i.kind===k).reduce((a,i)=>a+i.total,0));
- if(sure.length)h.push(`<details class="grp auto"><summary><span><b>확실한 항목 ${sure.length}개는 확인 없이 자동으로 넣습니다</b></span><span class="gst">수입 ${sum('r')}원 · 지출 ${sum('e')}원</span></summary><div class="scroll tall"><table><thead><tr><th>항목</th><th>금액</th><th>넣을 칸</th><th>근거</th></tr></thead><tbody>${sure.map(i=>`<tr><td>${i.kind==='r'?'수입':'지출'} · ${esc(i.label)}</td><td class="n">${won(i.total)}</td><td>${esc(optName(i.opts[0]))}</td><td>${esc(i.why)}</td></tr>`).join('')}</tbody></table></div></details>`);
+ if(sure.length)h.push(`<details class="grp auto"><summary><span><b>확실한 항목 ${sure.length}개는 자동으로 넣습니다</b>${secs.length?' <small style="display:inline">(세부사업 구간 확인 후 반영)</small>':''}</span><span class="gst">수입 ${sum('r')}원 · 지출 ${sum('e')}원</span></summary><div class="scroll tall"><table><thead><tr><th>항목</th><th>금액</th><th>넣을 칸</th><th>근거</th></tr></thead><tbody>${sure.map(i=>`<tr><td>${i.kind==='r'?'수입':'지출'} · ${esc(i.label)}</td><td class="n">${won(i.total)}</td><td>${esc(optName(i.opts[0]))}</td><td>${esc(i.why)}</td></tr>`).join('')}</tbody></table></div></details>`);
  $('#items').innerHTML=h.join('');facSum();
 }
 function markItems(){
- for(const c of document.querySelectorAll('.need')){const d=st.dec[c.dataset.id];c.classList.toggle('yes',d==='in');c.classList.toggle('no',d==='out');for(const b of c.querySelectorAll('[data-dec]'))b.setAttribute('aria-pressed',String(b.dataset.dec===d));if(d){const a=c.querySelector('.ask1');if(a)a.textContent=''}}
- const e=$('#left');if(e){const n=leftIds().length,all=needs().length+(hasFac()?1:0);e.innerHTML=n?`<b>남은 확인 ${n}개</b> <span>전체 ${all}개</span>`:`<b class="okc">확인을 모두 마쳤습니다</b> <span>전체 ${all}개</span>`}
- const a=$('#allIn');if(a)a.hidden=!needs().some(i=>i.level==='guess'&&!st.dec[i.id]);
+ for(const c of document.querySelectorAll('.need')){const d=st.dec[c.dataset.id],secOut=c.dataset.sec&&st.dec[c.dataset.sec]==='out';c.classList.toggle('yes',!secOut&&d==='in');c.classList.toggle('no',!!secOut||d==='out');c.classList.toggle('dimmed',!!secOut);for(const b of c.querySelectorAll('[data-dec]'))b.setAttribute('aria-pressed',String(!secOut&&b.dataset.dec===d));if(d){const a=c.querySelector('.ask1');if(a)a.textContent=''}}
+ const e=$('#left');if(e){const n=leftIds().length,all=A.secGroups.length+activeNeeds().length+(hasFac()?1:0);e.innerHTML=n?`<b>남은 확인 ${n}개</b> <span>전체 ${all}개</span>`:`<b class="okc">확인을 모두 마쳤습니다</b> <span>전체 ${all}개</span>`}
+ const a=$('#allIn');if(a)a.hidden=!activeNeeds().some(i=>i.level==='guess'&&!st.dec[i.id]);
 }
 function decide(id,d){
  const it=A.items.find(i=>i.id===id);
@@ -892,15 +996,36 @@ function renderManual(){
  const{X,items}=A,ms=fyMonths(X.fy);A.groups=[];
  const blocks=GROUPS.map(g=>{
   const cols=manualCols(X,g);if(!cols.length)return '';
-  const pdf={};let tot=0;for(const it of items)if(it.level==='manual'&&it.grp===g.id)for(const m in it.months){pdf[m]=(pdf[m]||0)+it.months[m];tot+=it.months[m]}
-  A.groups.push({g,cols,pdf,tot});
+  const hasPdf=items.some(it=>it.grp===g.id);
+  A.groups.push({g,cols,hasPdf});
   const by={};for(const c of cols)(by[c.sheet]??=[]).push(c);
-  return `<details class="grp" data-g="${g.id}"><summary><span><b>${g.title}</b>${tot?` <span class="amt">PDF 합계 ${won(tot)}원</span>`:''}</span><span class="gst" data-gst="${g.id}">입력 안 함</span></summary><p class="dim">${g.note}</p>${Object.entries(by).map(([s,cs])=>`<h4>${esc(X.S[s].name)}</h4><div class="scroll"><table class="grid"><thead><tr><th class="stick">월</th>${cs.map(c=>`<th>${esc(cleanTitle(c.title))}<small>${c.col}열</small></th>`).join('')}</tr></thead><tbody>${ms.map(m=>{const r=X.S[s].months[m];return r?`<tr><th class="stick">${ymText(m)}</th>${cs.map(c=>{const ref=c.col+r,w=checkCell(X.S[s],ref),k=s+'!'+ref;return w?`<td class="lock" title="${esc(w)}">수식</td>`:`<td><input inputmode="numeric" autocomplete="off" data-m="${k}" value="${st.manual[k]!=null?won(st.manual[k]):''}" aria-label="${esc(cleanTitle(c.title))} ${ymText(m)}"></td>`}).join('')}</tr>`:''}).join('')}</tbody></table></div>`).join('')}${tot?`<h4>PDF와 비교</h4><div class="scroll"><table class="cmp"><thead><tr><th class="stick">월</th><th>PDF 금액</th><th>입력한 금액</th><th>차이</th></tr></thead><tbody data-cmp="${g.id}"></tbody></table></div>`:''}</details>`}).join('');
+  return `<details class="grp" data-g="${g.id}"><summary><span><b>${g.title}</b> <span class="amt" data-gtot="${g.id}"></span></span><span class="gst" data-gst="${g.id}">입력 안 함</span></summary><p class="dim">${g.note}</p>${Object.entries(by).map(([s,cs])=>`<h4>${esc(X.S[s].name)}</h4><div class="scroll"><table class="grid"><thead><tr><th class="stick">월</th>${cs.map(c=>`<th>${esc(cleanTitle(c.title))}<small>${c.col}열</small></th>`).join('')}</tr></thead><tbody>${ms.map(m=>{const r=X.S[s].months[m];return r?`<tr><th class="stick">${ymText(m)}</th>${cs.map(c=>{const ref=c.col+r,w=checkCell(X.S[s],ref),k=s+'!'+ref;return w?`<td class="lock" title="${esc(w)}">수식</td>`:`<td><input inputmode="numeric" autocomplete="off" data-m="${k}" value="${st.manual[k]!=null?won(st.manual[k]):''}" aria-label="${esc(cleanTitle(c.title))} ${ymText(m)}"></td>`}).join('')}</tr>`:''}).join('')}</tbody></table></div>`).join('')}${hasPdf?`<h4>PDF와 비교</h4><div class="scroll"><table class="cmp"><thead><tr><th class="stick">월</th><th>PDF 금액</th><th>입력한 금액</th><th>차이</th></tr></thead><tbody data-cmp="${g.id}"></tbody></table></div>`:''}</details>`}).join('');
  const singles=SINGLES.map(s=>{const f=findSingle(X,s),w=f.why||checkCell(X.S[s.sheet],f.ref);return `<label class="single"><span>${s.label}${w?'':`<small>${esc(X.S[s.sheet].name)} ${f.ref} · ${esc(cleanTitle(f.title))}</small>`}</span>${w?`<em>${esc(w)}</em>`:`<input inputmode="numeric" autocomplete="off" data-s="${s.id}" value="${st.single[s.id]!=null?won(st.single[s.id]):''}">`}</label>`}).join('');
  $('#manual').innerHTML=blocks+`<details class="grp"><summary><span><b>정산 결과·학교기본운영비·이월액</b></span><span class="gst" data-gst="single">입력 안 함</span></summary><p class="dim">교육청 통보 자료와 전년도 정산서를 보고 입력하세요.</p><div class="singles">${singles}</div></details>`;
 }
 function updateManual(){
- for(const{g,cols,pdf,tot}of A.groups){
+ const autoCell=new Map(),autoItemYm=new Set();
+ for(const c of A.plan.list){
+  if(!(c.write||c.same)||c.src.some(x=>x.level==='manual'))continue;
+  autoCell.set(c.key,c.value);
+  for(const x of c.src)if(x.itemId&&x.ym)autoItemYm.add(x.itemId+'|'+x.ym);
+ }
+ for(const el of document.querySelectorAll('#manual input[data-m]')){
+  const k=el.dataset.m;el.placeholder=(st.manual[k]==null&&autoCell.has(k))?`자동 ${won(autoCell.get(k))}`:'';
+ }
+ for(const{g,cols}of A.groups){
+  const pdf={};let tot=0,autoTot=0;
+  for(const it of A.items){
+   if(it.grp!==g.id)continue;
+   if(it.secId&&st.dec[it.secId]==='out')continue;
+   for(const m in it.months){
+    if(m==='early')continue;
+    if(it.level!=='manual'&&autoItemYm.has(it.id+'|'+m)){autoTot+=it.months[m];continue}
+    pdf[m]=(pdf[m]||0)+it.months[m];tot+=it.months[m];
+   }
+  }
+  const te=document.querySelector(`[data-gtot="${g.id}"]`);
+  if(te)te.textContent=tot?(autoTot?`PDF 남은 합계 ${won(tot)}원 (자동채움 ${won(autoTot)}원 제외)`:`PDF 합계 ${won(tot)}원`):(autoTot?`자동채움 ${won(autoTot)}원 완료`:'');
   const sum={};let n=0,all=0;for(const c of cols){const sh=A.X.S[c.sheet];for(const m in sh.months){const v=st.manual[c.sheet+'!'+c.col+sh.months[m]];if(v==null)continue;n++;if(!c.skip){sum[m]=(sum[m]||0)+v;all+=v}}}
   const e=document.querySelector(`[data-gst="${g.id}"]`);e.textContent=n?`${n}칸 입력${tot?all===tot?' · PDF와 같음':` · 차이 ${won(tot-all)}원`:''}`:'입력 안 함';e.className='gst '+(n?(tot&&all!==tot?'w':'g'):'');
   const b=document.querySelector(`[data-cmp="${g.id}"]`);if(b){const row=(t,p,q)=>`<tr><th class="stick">${t}</th><td>${won(p)}</td><td>${won(q)}</td><td class="${p===q?'':'df'}">${won(p-q)}</td></tr>`;b.innerHTML=fyMonths(A.X.fy).filter(m=>pdf[m]||sum[m]).map(m=>row(ymText(m),pdf[m]||0,sum[m]||0)).join('')+row('합계',tot,all)}
@@ -914,6 +1039,7 @@ function blockers(){
  if(!A.P.r.audit.ok||!A.P.e.audit.ok)if(!st.ack)b.push(['검산 차이를 확인하고 2단계에서 체크해 주세요','#s2']);
  if(left.length)b.push([`3단계에서 넣을지 고르지 않은 항목 ${left.length}개`,`.need[data-id="${CSS.escape(left[0])}"]`]);
  if(st.badInput.size)b.push([`4단계에 숫자가 아닌 값 ${st.badInput.size}개`,'.err']);
+ if(A.plan.dups.length&&!st.ackDup)b.push([`5단계 이중계산 위험 ${A.plan.dups.length}건을 처리하거나 확인해 주세요`,'#dupWarn']);
  if(!A.plan.writes.length)b.push(['넣을 칸이 없습니다','#s5']);
  for(const k of['r','e'])if(!A.plan.flow[k].ok)b.push([`${PDFS[k].name} 금액이 빠지거나 겹쳤습니다. 카카오톡으로 문의해 주세요`,'#s5']);
  return b;
@@ -924,6 +1050,14 @@ function update(){
  const pl=A.plan,h=[],conf=pl.list.filter(c=>c.conflict),val=v=>typeof v==='number'?won(v):isNaN(Number(v))||v===''?esc(v):won(Number(v));
  h.push(`<div class="scroll"><table class="flow"><thead><tr><th></th><th>PDF 합계</th><th>자동으로 넣는 금액</th><th>자동으로 넣지 않는 금액</th><th>확인</th></tr></thead><tbody>${['r','e'].map(k=>{const f=pl.flow[k];return `<tr><th>${PDFS[k].name} ${PDFS[k].labels[PDFS[k].sum]}</th><td>${won(f.pdf)}</td><td>${won(f.in)}</td><td>${won(f.out)}</td><td class="${f.ok?'okc':'df'}">${f.ok?(f.out?'제외 금액 확인':'합계 일치'):`차이 ${won(f.pdf-f.in-f.out)}`}</td></tr>`}).join('')}</tbody></table></div>`);
  for(const n of pl.notes)h.push(`<div class="note warn"><p>${esc(n)}</p></div>`);
+ if(pl.dups.length){
+  h.push(`<div class="note bad" id="dupWarn"><b>이중계산 위험 ${pl.dups.length}건이 감지되었습니다</b><p>기존 파일의 값과 새로 채우는 관련 칸이 겹쳐 같은 달 합계가 부풀려질 수 있습니다. 아래 버튼으로 안전하게 정리해 주세요.</p><ul>${pl.dups.map(d=>d.kind==='split'
+   ?`<li><b>${esc(d.sheetName)} ${d.ym?ymText(d.ym):''}</b>: 기존 <b>${d.kept.ref}</b>(${esc(cleanTitle(d.kept.title))})의 값 ${won(d.kept.old)}원을 유지한 채 새 칸 <b>${d.added.ref}</b>(${esc(cleanTitle(d.added.title))})에 ${won(d.added.value)}원을 추가하면 ${won(Math.min(d.diff,d.added.value))}원이 이중계산될 수 있습니다.<div class="dup-act"><button type="button" class="btn sm pri" data-dup-both="${esc(d.kept.key)}">${d.kept.ref}·${d.added.ref} 함께 새 값으로 바꾸기</button><button type="button" class="btn sm" data-dup-skip="${esc(d.added.key)}">${d.added.ref} 건너뛰기 (기존 유지)</button></div></li>`
+   :`<li><b>${esc(d.sheetName)} ${d.ym?ymText(d.ym):''}</b>: 기존 <b>${d.existing.ref}</b>(${esc(cleanTitle(d.existing.title))})에 이미 ${won(d.existing.old)}원이 있는데 새 칸 <b>${d.added.ref}</b>(${esc(cleanTitle(d.added.title))})에 ${won(d.added.value)}원을 넣으려 합니다.<div class="dup-act"><button type="button" class="btn sm" data-dup-skip="${esc(d.added.key)}">${d.added.ref} 건너뛰기</button></div></li>`
+  ).join('')}</ul><label class="ck"><input type="checkbox" id="ackDup" ${st.ackDup?'checked':''}> 이중계산이 아님을 확인했고 이대로 저장하겠습니다</label></div>`);
+ }
+ const skippedKeys=Object.keys(st.skipCell);
+ if(skippedKeys.length)h.push(`<div class="note"><div class="hrow"><span>이중계산 방지로 건너뛴 칸 <b>${skippedKeys.length}개</b> (${esc(skippedKeys.map(k=>{const[s,r]=k.split('!');return `${shortSheet(s,X.S[s])} ${r}`}).join(', '))})</span><button type="button" class="btn sm" id="unskipAll">건너뛴 칸 다시 포함</button></div></div>`);
  if(conf.length)h.push(`<div class="note warn"><div class="hrow"><b>이미 값이 있는 칸 ${conf.length}개</b><span><button type="button" class="btn sm" data-all="old">모두 기존 값</button> <button type="button" class="btn sm" data-all="new">모두 새 값</button></span></div><p>고르지 않으면 기존 값을 그대로 둡니다.</p><div class="scroll tall"><table><thead><tr><th>칸</th><th>제목</th><th>기존 값</th><th>새 값</th><th>고르기</th></tr></thead><tbody>${conf.map(c=>`<tr><td>${esc(c.sheetName)} ${c.ref}</td><td>${esc(cleanTitle(c.title))}${c.ym?' '+ymText(c.ym):''}</td><td class="n">${val(c.old)}</td><td class="n">${val(c.value)}</td><td><select data-conf="${esc(c.key)}" aria-label="${c.ref} 값 고르기"><option value="old">기존 값 유지</option><option value="new" ${st.conflict[c.key]==='new'?'selected':''}>새 값으로</option></select></td></tr>`).join('')}</tbody></table></div></div>`);
  const open=new Set([...document.querySelectorAll('#preview details[open]')].map(d=>d.dataset.k)),by={};for(const c of pl.writes)(by[c.sheet]??=[]).push(c);
  h.push(`<h3>넣을 칸 ${pl.writes.length}개</h3>`);
@@ -960,12 +1094,16 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;
  if(d.pick){if(el.value===''){delete st.choice[d.pick];if(st.dec[d.pick]==='in')delete st.dec[d.pick]}else st.choice[d.pick]=Number(el.value);const a=el.closest('.need').querySelector('.ask1');if(a)a.textContent='';update()}
  else if(d.fac){st.choice[d.fac]=el.checked?0:1;facSum();update()}
  else if(el.id==='ack'){st.ack=el.checked;status()}
+ else if(el.id==='ackDup'){st.ackDup=el.checked;status()}
  else if(d.conf){if(el.value==='new')st.conflict[d.conf]='new';else delete st.conflict[d.conf];update()}
 });
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;
  if(el.id==='pickBtn')$('#file').click();
  else if(el.dataset.dec)decide(el.dataset.for,el.dataset.dec);
- else if(el.id==='allIn'){for(const i of needs())if(i.level==='guess'&&!st.dec[i.id])st.dec[i.id]='in';update()}
+ else if(el.id==='allIn'){for(const i of activeNeeds())if(i.level==='guess'&&!st.dec[i.id])st.dec[i.id]='in';update()}
+ else if(el.dataset.dupBoth){st.conflict[el.dataset.dupBoth]='new';update()}
+ else if(el.dataset.dupSkip){st.skipCell[el.dataset.dupSkip]=true;update()}
+ else if(el.id==='unskipAll'){st.skipCell={};update()}
  else if(el.dataset.all){for(const c of A.plan.list)if(c.conflict){if(el.dataset.all==='new')st.conflict[c.key]='new';else delete st.conflict[c.key]}update()}
  else if(el.dataset.go){const t=document.querySelector(el.dataset.go);if(t){const d=t.closest('details');if(d)d.open=true;t.scrollIntoView({block:'center',behavior:'smooth'});(t.matches('input,select')?t:t.querySelector('select,button,input'))?.focus({preventScroll:true})}}
  else if(el.id==='save')save();
